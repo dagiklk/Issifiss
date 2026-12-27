@@ -89,7 +89,7 @@ export function Ecografia() {
 /* ---------------- Isaac ---------------- */
 const FORMACION = [
   { img: diplomaUfv, pos: "50% 25%", titulo: "Grado en Fisioterapia", centro: "Universidad Francisco de Vitoria", alt: "Isaac con su diploma de Fisioterapia de la UFV" },
-  { img: graduacionUe, pos: "50% 12%", titulo: "Máster", centro: "Universidad Europea", alt: "Isaac en su graduación en la Universidad Europea" },
+  { img: graduacionUe, pos: "50% 12%", titulo: "Máster en Fisioterapia Invasiva y Ecografía", centro: "Universidad Europea", alt: "Isaac en su graduación en la Universidad Europea" },
 ];
 export function Isaac() {
   return (
