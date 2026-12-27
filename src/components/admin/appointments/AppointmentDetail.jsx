@@ -11,7 +11,6 @@ import TimeSlotPicker from "./TimeSlotPicker.jsx";
 import { patientFullName } from "../../../lib/clinicData.js";
 import { formatLongDate } from "../../../utils/dateHelpers.js";
 import { useAppointments } from "../../../context/AppointmentsContext.jsx";
-import { generarFacturaPdf } from "../../../lib/facturaPdf.js";
 
 const FORMAS_PAGO = [
   { value: "bizum", label: "Bizum" },
@@ -129,6 +128,8 @@ export default function AppointmentDetail({ cita, onClose, onStatusChange }) {
     setGenerandoFactura(true);
     try {
       const factura = await generarFactura(cita.id, { formaPago, dni });
+      // El generador de PDF pesa mucho: se descarga solo al hacer una factura.
+      const { generarFacturaPdf } = await import("../../../lib/facturaPdf.js");
       generarFacturaPdf({
         numero: factura.numero,
         fecha: factura.fecha,

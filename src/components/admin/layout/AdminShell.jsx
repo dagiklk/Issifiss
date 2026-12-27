@@ -1,3 +1,4 @@
+import { MotionConfig } from "motion/react";
 import { Outlet, useLocation } from "react-router-dom";
 import Sidebar from "./Sidebar.jsx";
 import BottomNav from "./BottomNav.jsx";
@@ -34,8 +35,10 @@ function AdminShellContent() {
 
 export default function AdminShell() {
   return (
-    <AppointmentsProvider>
-      <AdminShellContent />
-    </AppointmentsProvider>
+    <MotionConfig reducedMotion="user">
+      <AppointmentsProvider>
+        <AdminShellContent />
+      </AppointmentsProvider>
+    </MotionConfig>
   );
 }

@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { useAuth } from "../../context/AuthContext.jsx";
 import Card from "../../components/admin/ui/Card.jsx";
 import Button from "../../components/admin/ui/Button.jsx";
-import logo from "../../assets/logo.png";
+import logo from "../../assets/logo.webp";
 
 const inputClass =
   "field";

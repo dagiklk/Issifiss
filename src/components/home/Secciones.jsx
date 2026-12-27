@@ -1,19 +1,17 @@
-import { useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import clsx from "clsx";
 import { ArrowRight, Clock3, Eye, GraduationCap, Handshake, MapPin, Navigation, Phone, Plus, Star, Target, Zap } from "lucide-react";
 import Button from "../admin/ui/Button.jsx";
 import Ultrasound from "../fx/Ultrasound.jsx";
 import { BlurText, CountUp, Reveal } from "../fx/Motion.jsx";
-import { EASE } from "../fx/hooks.js";
 import { DIAS_SEMANA } from "../../lib/clinicData.js";
 import { horaEnMadrid } from "../../utils/dateHelpers.js";
 import { CLINICA } from "../../lib/clinica.js";
-import ecoConsulta from "../../assets/ecografia/eco-consulta.jpg";
-import ecoVascular from "../../assets/ecografia/eco-vascular.jpg";
-import diplomaUfv from "../../assets/educacion/diploma-grado-fisioterapia-ufv.jpg";
-import graduacionUe from "../../assets/educacion/graduacion-master-universidad-europea.jpg";
+import ecoConsulta from "../../assets/ecografia/eco-consulta.webp";
+import ecoVascular from "../../assets/ecografia/eco-vascular.webp";
+import diplomaUfv from "../../assets/educacion/diploma-grado-fisioterapia-ufv.webp";
+import graduacionUe from "../../assets/educacion/graduacion-master-universidad-europea.webp";
 
 const H2 = "text-[40px] text-ink lg:text-[60px]";
 
@@ -42,12 +40,8 @@ const VENTAJAS = [
   { icon: Zap, titulo: "En la misma sesión", texto: "Sin desplazarte a otro centro para la exploración." },
 ];
 export function Ecografia() {
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const y1 = useTransform(scrollYProgress, [0, 1], [70, -70]);
-  const y2 = useTransform(scrollYProgress, [0, 1], [-20, 50]);
   return (
-    <section id="ecografia" ref={ref} className="px-5 py-24 lg:px-8 lg:py-36">
+    <section id="ecografia" className="px-5 py-24 lg:px-8 lg:py-36">
       <div className="mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-[1fr_1.05fr] lg:gap-20">
         <div>
           <BlurText partes={[["Vemos la lesión"], ["mientras te exploramos", true]]} className={H2} />
@@ -72,21 +66,20 @@ export function Ecografia() {
           </Reveal>
         </div>
         <div className="relative pb-16 pl-6 pt-4 sm:pl-14">
-          <motion.img
-            style={{ y: y2 }}
+          <img
             src={ecoConsulta}
-            loading="lazy"
+            loading="lazy" decoding="async"
             width="1200"
             height="1600"
             alt="Isaac señala en el ecógrafo la zona explorada a un paciente"
-            className="aspect-[4/5] w-full rounded-[40px] object-cover shadow-raised"
+            className="paralaje-b aspect-[4/5] w-full rounded-[40px] object-cover shadow-raised"
           />
-          <motion.div style={{ y: y1 }} className="glass absolute bottom-0 left-0 w-[58%] rounded-[30px] p-2.5">
+          <div className="paralaje-a glass absolute bottom-0 left-0 w-[58%] rounded-[30px] p-2.5">
             <div className="overflow-hidden rounded-[22px] bg-[#071a1c] p-3"><Ultrasound className="aspect-[5/4]" /></div>
             <p className="flex items-center justify-between px-2 pb-1 pt-2.5 text-[13px] text-ink-muted">
               <span className="font-semibold text-ink">Tendón y hueso</span> Recreación
             </p>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>
@@ -113,7 +106,7 @@ export function Isaac() {
         </div>
         {FORMACION.map((f, i) => (
           <Reveal key={f.centro} delay={i * 0.12} className="group relative min-h-[380px] overflow-hidden rounded-4xl shadow-raised">
-            <img src={f.img} loading="lazy" alt={f.alt} style={{ objectPosition: f.pos }} className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105" />
+            <img src={f.img} loading="lazy" decoding="async" alt={f.alt} style={{ objectPosition: f.pos }} className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105" />
             <div className="glass absolute inset-x-3 bottom-3 rounded-3xl px-5 py-4">
               <p className="text-[17px] font-semibold text-ink">{f.titulo}</p>
               <p className="text-[14.5px] text-ink-soft">{f.centro}</p>
@@ -131,11 +124,11 @@ export function Opiniones() {
   return (
     <section className="overflow-hidden px-5 pb-24 text-center lg:pb-36">
       <div className="relative mx-auto max-w-5xl">
-        <Reveal className="flex justify-center gap-1.5 text-amber-500" y={0}>
+        <Reveal className="flex justify-center gap-1.5 text-amber-500">
           {[0, 1, 2, 3, 4].map((i) => (
-            <motion.span key={i} initial={{ scale: 0, rotate: -50 }} whileInView={{ scale: 1, rotate: 0 }} viewport={{ once: true }} transition={{ type: "spring", bounce: 0.5, delay: 0.1 + i * 0.09 }}>
+            <span key={i}>
               <Star size={34} fill="currentColor" strokeWidth={0} />
-            </motion.span>
+            </span>
           ))}
         </Reveal>
         <CountUp value={nota} decimals={1} className="mt-2 block bg-gradient-to-b from-ink to-sage-600 bg-clip-text text-[clamp(8rem,34vw,17rem)] font-extralight leading-[0.95] tracking-[-0.07em] text-transparent" />
@@ -169,11 +162,14 @@ const ORDEN = [1, 2, 3, 4, 5, 6, 0];
 export function Contacto() {
   const [mapa, setMapa] = useState(false);
 
-  const ahora = new Date();
-  const hoy = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(
+  // La portada viaja ya renderizada desde el servidor: "hoy" y "abierto ahora"
+  // se calculan en el navegador para que nunca salgan los del día de la subida.
+  const [ahora, setAhora] = useState(null);
+  useEffect(() => setAhora(new Date()), []);
+  const hoy = !ahora ? -1 : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(
     new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "Europe/Madrid" }).format(ahora)
   );
-  const hora = horaEnMadrid(ahora);
+  const hora = ahora ? horaEnMadrid(ahora) : "";
   const tramoHoy = CLINICA.horario[hoy];
   const abierto = Boolean(tramoHoy) && tramoHoy[0] <= hora && hora < tramoHoy[1];
 
@@ -184,7 +180,7 @@ export function Contacto() {
         <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
           <Reveal className="glass-soft relative min-h-[360px] overflow-hidden rounded-4xl">
             {mapa ? (
-              <iframe title="Mapa de issifiss en Google Maps" src={CLINICA.mapsEmbed} className="absolute inset-0 h-full w-full border-0" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
+              <iframe title="Mapa de issifiss en Google Maps" src={CLINICA.mapsEmbed} className="absolute inset-0 h-full w-full border-0" loading="lazy" decoding="async" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
             ) : (
               <>
                 <div aria-hidden className="absolute inset-0 [mask-image:radial-gradient(closest-side,#000,transparent)]">
@@ -221,9 +217,9 @@ export function Contacto() {
             <Reveal delay={0.18} className="glass-soft flex-1 rounded-4xl p-6">
               <div className="mb-4 flex items-center justify-between">
                 <h3 className="flex items-center gap-2.5 text-[18px] font-semibold text-ink"><Clock3 size={19} className="text-sage-700" /> Horario</h3>
-                  <span className={clsx("rounded-full px-3 py-1 text-[13px] font-semibold", abierto ? "bg-sage-100 text-sage-700" : "bg-ink/[0.07] text-ink-muted")}>
+                  {ahora && <span className={clsx("rounded-full px-3 py-1 text-[13px] font-semibold", abierto ? "bg-sage-100 text-sage-700" : "bg-ink/[0.07] text-ink-muted")}>
                     {abierto ? "Abierto ahora" : "Cerrado ahora"}
-                  </span>
+                  </span>}
               </div>
               <dl className="text-[15px]">
                 {ORDEN.map((d) => {
@@ -265,20 +261,16 @@ export function Preguntas() {
           {PREGUNTAS.map(([p, r], i) => {
             const on = abierta === i;
             return (
-              <Reveal key={p} delay={i * 0.05} y={14} className="glass-soft overflow-hidden rounded-3xl">
+              <Reveal key={p} delay={i * 0.05} className="glass-soft overflow-hidden rounded-3xl">
                 <h3>
                   <button type="button" aria-expanded={on} aria-controls={`resp-${i}`} onClick={() => setAbierta(on ? -1 : i)} className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left text-[17px] font-semibold text-ink">
                     {p}
                     <span className={clsx("flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all duration-500 ease-out", on ? "rotate-45 bg-sage-600 text-white" : "bg-sage-100 text-sage-700")}><Plus size={17} /></span>
                   </button>
                 </h3>
-                <AnimatePresence initial={false}>
-                  {on && (
-                    <motion.div id={`resp-${i}`} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.45, ease: EASE }}>
-                      <p className="max-w-xl px-6 pb-6 text-[16px] leading-relaxed text-ink-muted">{r}</p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                <div id={`resp-${i}`} className={clsx("pliegue", on && "on")}>
+                  <p className="max-w-xl px-6 text-[16px] leading-relaxed text-ink-muted after:block after:h-6">{r}</p>
+                </div>
               </Reveal>
             );
           })}
@@ -290,19 +282,16 @@ export function Preguntas() {
 
 /* ---------------- Cierre ---------------- */
 export function Cierre() {
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
-  const escala = useTransform(scrollYProgress, [0, 0.8], [0.9, 1]);
   return (
-    <section ref={ref} className="px-3 lg:px-6">
-      <motion.div style={{ scale: escala }} className="relative mx-auto max-w-6xl overflow-hidden rounded-[44px] shadow-raised">
-        <img src={ecoVascular} loading="lazy" alt="" className="absolute inset-0 h-full w-full object-cover" />
+    <section className="px-3 lg:px-6">
+      <div className="crece relative mx-auto max-w-6xl overflow-hidden rounded-[44px] shadow-raised">
+        <img src={ecoVascular} loading="lazy" decoding="async" alt="" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/55 to-ink/25" />
         <div className="relative flex min-h-[480px] flex-col items-start justify-end p-7 lg:min-h-[560px] lg:p-14">
           <BlurText partes={[["¿Empezamos"], ["a moverte mejor?", true]]} className="max-w-2xl text-[46px] text-white lg:text-[76px]" />
           <Button as={Link} to="/reservar" variant="invert" size="lg" className="mt-8">Reservar cita <ArrowRight size={18} /></Button>
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }

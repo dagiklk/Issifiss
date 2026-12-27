@@ -23,14 +23,14 @@ void main(){
  c=mix(c,teal,smoothstep(.40,.68,a)*.9);
  c=mix(c,deep,smoothstep(.56,.78,a)*.6);
  c=mix(c,vec3(1.),smoothstep(.55,.8,w.x)*.3+g*.3);
- gl_FragColor=vec4(c,1.);
+ float o=smoothstep(0.,.38,u.y); gl_FragColor=vec4(c*o,o);
 }`;
 
 /** Fondo de luz en movimiento (WebGL). Si no hay WebGL se ve el fondo CSS. */
 export default function Aurora({ className = "" }) {
   const ref = useRef(null);
   useLoop(ref, (canvas) => {
-    const gl = canvas.getContext("webgl", { antialias: false, depth: false, powerPreference: "low-power" });
+    const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: "low-power" });
     if (!gl) return null;
     const sh = (type, src) => {
       const s = gl.createShader(type);
@@ -62,8 +62,8 @@ export default function Aurora({ className = "" }) {
     };
     window.addEventListener("pointermove", move, { passive: true });
     const resize = () => {
-      canvas.width = Math.max(2, Math.round(canvas.clientWidth / 6));
-      canvas.height = Math.max(2, Math.round(canvas.clientHeight / 6));
+      canvas.width = Math.max(2, Math.round(canvas.clientWidth / 14));
+      canvas.height = Math.max(2, Math.round(canvas.clientHeight / 14));
       gl.viewport(0, 0, canvas.width, canvas.height);
     };
     resize();
@@ -79,6 +79,6 @@ export default function Aurora({ className = "" }) {
       },
       dispose: () => window.removeEventListener("pointermove", move),
     };
-  });
+  }, { fps: 30 });
   return <canvas ref={ref} aria-hidden className={"pointer-events-none absolute inset-0 h-full w-full " + className} />;
 }

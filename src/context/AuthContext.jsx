@@ -1,5 +1,18 @@
-import { createContext, useContext, useEffect, useState } from "react";
-import { supabase } from "../lib/supabaseClient";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
+
+const cargarSupabase = () => import("../lib/supabaseClient.js").then((m) => m.supabase);
+
+// En la portada, si no hay sesión guardada, no hace falta descargar la
+// librería de Supabase para pintar la página: se pide al iniciar sesión.
+function haceFaltaSesion() {
+  if (window.location.pathname !== "/") return true;
+  if (/access_token|refresh_token|type=|code=/.test(window.location.hash + window.location.search)) return true;
+  try {
+    return Object.keys(localStorage).some((k) => /^sb-.*-auth-token/.test(k));
+  } catch {
+    return true;
+  }
+}
 
 const AuthContext = createContext(null);
 
@@ -9,24 +22,33 @@ export function AuthProvider({ children }) {
   const [isAdmin, setIsAdmin] = useState(false);
   const [checkingAdmin, setCheckingAdmin] = useState(true);
 
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
+  const conexion = useRef(null);
+
+  // Conecta una sola vez con Supabase Auth y se queda escuchando la sesión.
+  function conectar() {
+    conexion.current ??= cargarSupabase().then(async (supabase) => {
+      supabase.auth.onAuthStateChange((_event, newSession) => {
+        // Flip checkingAdmin in the very same tick as the session change so
+        // `loading` (session loading || checkingAdmin) never has a moment
+        // where a fresh session is visible but its admin check hasn't even
+        // started — that gap was letting ProtectedRoute read a stale
+        // "logged in, not admin" state right after signing in and bounce
+        // back to /admin/login, forcing a second login attempt to succeed.
+        setCheckingAdmin(!!newSession);
+        setSession(newSession);
+      });
+      const { data } = await supabase.auth.getSession();
+      if (data.session) setCheckingAdmin(true);
       setSession(data.session);
       setLoading(false);
+      return supabase;
     });
+    return conexion.current;
+  }
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
-      // Flip checkingAdmin in the very same tick as the session change so
-      // `loading` (session loading || checkingAdmin) never has a moment
-      // where a fresh session is visible but its admin check hasn't even
-      // started — that gap was letting ProtectedRoute read a stale
-      // "logged in, not admin" state right after signing in and bounce
-      // back to /admin/login, forcing a second login attempt to succeed.
-      setCheckingAdmin(!!newSession);
-      setSession(newSession);
-    });
-
-    return () => listener.subscription.unsubscribe();
+  useEffect(() => {
+    if (haceFaltaSesion()) conectar().catch(() => setLoading(false));
+    else setLoading(false);
   }, []);
 
   // Client accounts and the physio's admin account share the same Supabase
@@ -40,33 +62,40 @@ export function AuthProvider({ children }) {
       return;
     }
     setCheckingAdmin(true);
-    supabase.rpc("is_admin").then(({ data, error }) => {
-      if (!active) return;
-      setIsAdmin(!error && data === true);
-      setCheckingAdmin(false);
-    });
+    // Fuera del callback de onAuthStateChange, como pide supabase-js.
+    conectar()
+      .then((supabase) => supabase.rpc("is_admin"))
+      .then(({ data, error }) => {
+        if (!active) return;
+        setIsAdmin(!error && data === true);
+        setCheckingAdmin(false);
+      });
     return () => {
       active = false;
     };
   }, [session]);
 
   async function login(email, password) {
+    const supabase = await conectar();
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
     return data;
   }
 
   async function signUp(email, password, metadata) {
+    const supabase = await conectar();
     const { data, error } = await supabase.auth.signUp({ email, password, options: { data: metadata } });
     if (error) throw error;
     return data;
   }
 
   async function logout() {
+    const supabase = await conectar();
     await supabase.auth.signOut();
   }
 
   async function resetPasswordForEmail(email) {
+    const supabase = await conectar();
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/cuenta/restablecer`,
     });
@@ -74,6 +103,7 @@ export function AuthProvider({ children }) {
   }
 
   async function updatePassword(newPassword) {
+    const supabase = await conectar();
     const { error } = await supabase.auth.updateUser({ password: newPassword });
     if (error) throw error;
   }

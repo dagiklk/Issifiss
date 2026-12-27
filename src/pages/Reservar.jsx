@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import clsx from "clsx";
-import { AnimatePresence, motion } from "motion/react";
 import { CalendarDays, Clock3 } from "lucide-react";
 import { supabase } from "../lib/supabaseClient";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -9,7 +8,6 @@ import { obtenerPacientePropio } from "../lib/clientePaciente.js";
 import { iconoServicio } from "../lib/iconosServicio.js";
 import { formatDuracion } from "../lib/clinicData.js";
 import { CheckAnimado } from "../components/fx/Motion.jsx";
-import { EASE } from "../components/fx/hooks.js";
 import { SkeletonCard } from "../components/admin/ui/Skeleton.jsx";
 import { toISODate, zonedTimeToUtc } from "../utils/dateHelpers.js";
 import Navbar from "../components/Navbar.jsx";
@@ -158,7 +156,7 @@ export default function Reservar() {
   }
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }, [paso]);
 
   async function handleLoginInline(e) {
@@ -264,15 +262,7 @@ export default function Reservar() {
             <Resumen servicio={servicioSeleccionado} fecha={fechaSeleccionada} hora={horaSeleccionada} />
           )}
 
-          <AnimatePresence mode="wait">
-          <motion.div
-            key={paso}
-            initial={{ opacity: 0, x: 28, filter: "blur(8px)" }}
-            animate={{ opacity: 1, x: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
-            exit={{ opacity: 0, x: -28, filter: "blur(8px)" }}
-            transition={{ duration: 0.35, ease: EASE }}
-            className="px-4 pb-6 lg:px-8 lg:pb-8"
-          >
+          <div key={paso} className="paso-in px-4 pb-6 lg:px-8 lg:pb-8">
             {/* Paso 0: servicio */}
             {paso === 0 && (
               <>
@@ -456,8 +446,7 @@ export default function Reservar() {
                 </a>
               </div>
             )}
-          </motion.div>
-          </AnimatePresence>
+          </div>
         </Card>
       </div>
       <Footer />

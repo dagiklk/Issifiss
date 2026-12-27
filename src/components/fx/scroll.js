@@ -1,42 +1,38 @@
-import { animate } from "motion/react";
-import { EASE, prefiereMenosMovimiento } from "./hooks.js";
+import { prefiereMenosMovimiento } from "./hooks.js";
 
-let actual = null;
+let parar = null;
 
 /**
- * Desplazamiento animado propio. El "smooth" nativo se cancela al cruzar la
- * escena fija de la portada (cambia de altura por el camino). "destino" es una
- * función para recalcular la posición final en cada fotograma.
+ * Desplazamiento animado hasta una posición. "destino" es una función para
+ * recalcularla por el camino. Si la persona toca o usa la rueda, manda ella.
  */
 export function irAPosicion(destino) {
-  actual?.();
-  if (prefiereMenosMovimiento()) {
-    window.scrollTo({ top: destino(), behavior: "instant" });
-    return;
-  }
+  parar?.();
+  const mover = (y) => window.scrollTo({ top: y, behavior: "instant" });
+  if (prefiereMenosMovimiento()) return mover(destino());
   const inicio = window.scrollY;
-  const c = animate(0, 1, {
-    duration: 1.1,
-    ease: EASE,
-    onUpdate: (k) => window.scrollTo({ top: inicio + (destino() - inicio) * k, behavior: "instant" }),
-    onComplete: () => parar(),
-  });
-  // Si la persona toca o usa la rueda, manda ella.
-  const parar = () => {
-    c.stop();
-    window.removeEventListener("wheel", parar);
-    window.removeEventListener("touchstart", parar);
-    actual = null;
+  const t0 = performance.now();
+  let raf;
+  const eventos = ["wheel", "touchstart", "keydown"];
+  parar = () => {
+    cancelAnimationFrame(raf);
+    eventos.forEach((e) => window.removeEventListener(e, parar));
+    parar = null;
   };
-  window.addEventListener("wheel", parar, { passive: true });
-  window.addEventListener("touchstart", parar, { passive: true });
-  actual = parar;
+  eventos.forEach((e) => window.addEventListener(e, parar, { passive: true }));
+  const f = (t) => {
+    const k = Math.min(1, (t - t0) / 900);
+    mover(inicio + (destino() - inicio) * (1 - Math.pow(1 - k, 4)));
+    if (k < 1) raf = requestAnimationFrame(f);
+    else parar?.();
+  };
+  raf = requestAnimationFrame(f);
 }
 
 export function irAElemento(id) {
   const el = document.getElementById(id);
   if (!el) return;
-  // La escena de "Cómo funciona" ya reserva el hueco de la barra.
-  const margen = id === "como-funciona" ? 0 : 90;
+  // En ordenador, la escena de "Cómo funciona" ya reserva el hueco de la barra.
+  const margen = id === "como-funciona" && window.innerWidth >= 1024 ? 0 : 90;
   irAPosicion(() => el.getBoundingClientRect().top + window.scrollY - margen);
 }

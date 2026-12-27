@@ -1,27 +1,28 @@
-import { lazy, Suspense } from "react";
-import { Routes, Route } from "react-router-dom";
+import { lazy, Suspense, useEffect } from "react";
+import { Routes, Route, useLocation } from "react-router-dom";
 import ScrollManager from "./components/fx/ScrollManager.jsx";
-import Toaster from "./components/admin/ui/Toaster.jsx";
 import PantallaCarga from "./components/PantallaCarga.jsx";
 import Home from "./pages/Home.jsx";
-import Reservar from "./pages/Reservar.jsx";
-import Cancelar from "./pages/Cancelar.jsx";
-import Confirmar from "./pages/Confirmar.jsx";
-import AvisoLegal from "./pages/legal/AvisoLegal.jsx";
-import Privacidad from "./pages/legal/Privacidad.jsx";
-import Terminos from "./pages/legal/Terminos.jsx";
-import ClienteLogin from "./pages/cliente/Login.jsx";
-import ClienteRegistro from "./pages/cliente/Registro.jsx";
-import MiCuenta from "./pages/cliente/MiCuenta.jsx";
-import RecuperarPassword from "./pages/cliente/RecuperarPassword.jsx";
-import RestablecerPassword from "./pages/cliente/RestablecerPassword.jsx";
-import NotFound from "./pages/NotFound.jsx";
 import ProtectedRoute from "./routes/ProtectedRoute.jsx";
 import ClientProtectedRoute from "./routes/ClientProtectedRoute.jsx";
 import RedirectIfAdmin from "./routes/RedirectIfAdmin.jsx";
 
-// El panel solo lo usa el equipo: se descarga aparte para que la web pública
-// cargue más rápido.
+// La portada va en el paquete inicial; el resto se descarga aparte. Reservar se
+// adelanta en cuanto el navegador queda libre, para que abra al instante.
+const Toaster = lazy(() => import("./components/admin/ui/Toaster.jsx"));
+const cargarReservar = () => import("./pages/Reservar.jsx");
+const Reservar = lazy(cargarReservar);
+const Cancelar = lazy(() => import("./pages/Cancelar.jsx"));
+const Confirmar = lazy(() => import("./pages/Confirmar.jsx"));
+const AvisoLegal = lazy(() => import("./pages/legal/AvisoLegal.jsx"));
+const Privacidad = lazy(() => import("./pages/legal/Privacidad.jsx"));
+const Terminos = lazy(() => import("./pages/legal/Terminos.jsx"));
+const ClienteLogin = lazy(() => import("./pages/cliente/Login.jsx"));
+const ClienteRegistro = lazy(() => import("./pages/cliente/Registro.jsx"));
+const MiCuenta = lazy(() => import("./pages/cliente/MiCuenta.jsx"));
+const RecuperarPassword = lazy(() => import("./pages/cliente/RecuperarPassword.jsx"));
+const RestablecerPassword = lazy(() => import("./pages/cliente/RestablecerPassword.jsx"));
+const NotFound = lazy(() => import("./pages/NotFound.jsx"));
 const AdminShell = lazy(() => import("./components/admin/layout/AdminShell.jsx"));
 const Login = lazy(() => import("./pages/admin/Login.jsx"));
 const Panel = lazy(() => import("./pages/admin/Panel.jsx"));
@@ -34,11 +35,23 @@ const Ajustes = lazy(() => import("./pages/admin/Ajustes.jsx"));
 const Ingresos = lazy(() => import("./pages/admin/Ingresos.jsx"));
 
 export default function App() {
+  const { pathname } = useLocation();
+  const portada = pathname === "/";
+
+  useEffect(() => {
+    const t = setTimeout(cargarReservar, 2500);
+    return () => clearTimeout(t);
+  }, []);
+
   return (
     <>
       <div className="ambient" aria-hidden><i /><i /><i /></div>
       <ScrollManager />
-      <Toaster />
+      {!portada && (
+        <Suspense fallback={null}>
+          <Toaster />
+        </Suspense>
+      )}
       <Suspense fallback={<PantallaCarga />}>
     <Routes>
       <Route path="/" element={<Home />} />

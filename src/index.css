@@ -47,9 +47,10 @@
   }
   .glass {
     background: linear-gradient(150deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.64));
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(var(--b, 20px)) saturate(170%);
+    backdrop-filter: blur(var(--b, 20px)) saturate(170%);
   }
+  @media (max-width: 1023px) { .glass { --b: 12px; } }
   .glass-soft {
     background: linear-gradient(150deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.58));
   }
@@ -136,24 +137,65 @@
   }
   @media (hover: hover) { .spotlight:hover::before { opacity: 1; } }
 
-  /* Fondo ambiental fijo (toda la app menos la portada, que usa WebGL). */
-  .ambient { position: fixed; inset: 0; z-index: -10; overflow: hidden; pointer-events: none; }
-  .ambient i { position: absolute; border-radius: 9999px; will-change: transform; }
+  /* Fondo ambiental fijo. Quieto en móvil: mover capas tan grandes detrás de
+     la barra de cristal obliga a recalcular el desenfoque en cada fotograma. */
+  .ambient { position: fixed; inset: 0; z-index: -10; overflow: hidden; pointer-events: none; contain: strict; }
+  .ambient i { position: absolute; border-radius: 9999px; }
   .ambient i:nth-child(1) {
     width: 70vmax; height: 70vmax; left: -22vmax; top: -30vmax;
     background: radial-gradient(closest-side, rgba(105, 174, 173, 0.5), transparent);
-    animation: drift-a 26s ease-in-out infinite alternate;
   }
   .ambient i:nth-child(2) {
     width: 60vmax; height: 60vmax; right: -24vmax; top: 4vmax;
     background: radial-gradient(closest-side, rgba(168, 208, 232, 0.6), transparent);
-    animation: drift-b 32s ease-in-out infinite alternate;
   }
   .ambient i:nth-child(3) {
     width: 56vmax; height: 56vmax; left: 12vmax; bottom: -34vmax;
     background: radial-gradient(closest-side, rgba(138, 198, 197, 0.45), transparent);
-    animation: drift-a 38s ease-in-out infinite alternate-reverse;
   }
+
+  /* Entradas al hacer scroll: solo opacidad y posición (las mueve la GPU). */
+  .entra { opacity: 0; transform: translate3d(0, 26px, 0); transition: opacity 0.7s, transform 0.8s; transition-timing-function: theme("transitionTimingFunction.out"); }
+  .entra.ya { opacity: 1; transform: none; }
+  .palabra { display: inline-block; opacity: 0; }
+  .palabras.ya .palabra { animation: palabra 0.85s theme("transitionTimingFunction.out") forwards; }
+  @media (min-width: 1024px) { .palabras.ya .palabra { animation-name: palabra-foco; } }
+  .sube { animation: sube 0.8s theme("transitionTimingFunction.out") backwards; }
+  .flota { animation: flota 6s ease-in-out infinite; }
+  .aparece { animation: aparece 0.45s theme("transitionTimingFunction.out"); }
+  .paso-in { animation: paso-in 0.38s theme("transitionTimingFunction.out"); }
+
+  /* Desplegables sin JavaScript midiendo alturas. */
+  .pliegue { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows 0.45s, opacity 0.35s, visibility 0.45s; transition-timing-function: theme("transitionTimingFunction.out"); }
+  .pliegue > * { overflow: hidden; min-height: 0; }
+  .pliegue.on { grid-template-rows: 1fr; opacity: 1; visibility: visible; }
+
+  /* Paralaje ligado al scroll, sin JavaScript donde el navegador lo permite. */
+  @supports (animation-timeline: view()) {
+    @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+      .paralaje-a { animation: paralaje-a linear both; animation-timeline: view(); }
+      .paralaje-b { animation: paralaje-b linear both; animation-timeline: view(); }
+      .crece { animation: crece linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+    }
+    .progreso { animation: progreso linear both; animation-timeline: scroll(root); }
+  }
+  .progreso { transform: scaleX(0); transform-origin: left; }
+
+  /* Escena del corredor */
+  .sombra-suelo { position: absolute; left: 0; bottom: 2%; width: 80%; height: 7%; background: radial-gradient(closest-side, rgba(11, 77, 81, 0.28), transparent); }
+  @media (min-width: 1024px) { .sombra-suelo { left: 13%; width: 50%; } }
+  .estelas { position: absolute; inset: 0; overflow: hidden; opacity: 0; transition: opacity 0.6s; }
+  .estelas.on { opacity: 1; }
+  .estelas i { position: absolute; right: -30%; height: 2px; width: 26%; border-radius: 9px; background: linear-gradient(90deg, rgba(47, 150, 149, 0.55), transparent); }
+  .estelas.on i { animation: estela 1.5s linear infinite; }
+  .estelas i:nth-child(1) { top: 16%; } .estelas i:nth-child(2) { top: 31%; animation-delay: -0.5s; }
+  .estelas i:nth-child(3) { top: 45%; animation-delay: -1.1s; } .estelas i:nth-child(4) { top: 60%; animation-delay: -0.3s; }
+  .estelas i:nth-child(5) { top: 74%; animation-delay: -0.8s; } .estelas i:nth-child(6) { top: 88%; animation-delay: -1.3s; }
+  .anillo { position: absolute; left: 0; top: 0; color: theme("colors.sage.600"); }
+  .anillo.dolor { color: theme("colors.rose.500"); }
+  .anillo i { position: absolute; left: -62px; top: -62px; width: 124px; height: 124px; border-radius: 50%; border: 2px solid; animation: ping-soft 2s ease-out infinite; }
+  .anillo i:nth-child(2) { animation-delay: -1s; }
+  .haz { position: absolute; left: -150px; top: -1px; width: 300px; height: 2px; background: linear-gradient(90deg, transparent, theme("colors.sage.500"), transparent); }
 
   .page-in { animation: page-in 0.5s theme("transitionTimingFunction.out"); }
   .draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 0.7s 0.25s theme("transitionTimingFunction.out") forwards; }
@@ -166,8 +208,17 @@
   }
 }
 
-@keyframes drift-a { to { transform: translate3d(9vmax, 7vmax, 0) scale(1.12); } }
-@keyframes drift-b { to { transform: translate3d(-11vmax, 9vmax, 0) scale(0.92); } }
+@keyframes palabra { from { opacity: 0; transform: translate3d(0, 0.4em, 0); } to { opacity: 1; transform: none; } }
+@keyframes palabra-foco { from { opacity: 0; transform: translate3d(0, 0.35em, 0); filter: blur(12px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes sube { from { opacity: 0; transform: translate3d(0, 18px, 0); } }
+@keyframes flota { 50% { transform: translate3d(0, -9px, 0); } }
+@keyframes aparece { from { opacity: 0; transform: scale(0.92); } }
+@keyframes paso-in { from { opacity: 0; transform: translate3d(24px, 0, 0); } }
+@keyframes paralaje-a { from { transform: translate3d(0, 70px, 0); } to { transform: translate3d(0, -70px, 0); } }
+@keyframes paralaje-b { from { transform: translate3d(0, -20px, 0); } to { transform: translate3d(0, 50px, 0); } }
+@keyframes crece { from { transform: scale(0.9); } to { transform: scale(1); } }
+@keyframes progreso { to { transform: scaleX(1); } }
+@keyframes estela { to { transform: translate3d(-640%, 0, 0); } }
 @keyframes page-in { from { opacity: 0; } }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes pop { from { opacity: 0; transform: scale(0.6); } 60% { transform: scale(1.06); } }

@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import IconoInstagram from "./IconoInstagram.jsx";
 import { CLINICA } from "../lib/clinica.js";
-import logo from "../assets/logo.png";
+import logo from "../assets/logo.webp";
 
 const enlace = "transition-colors hover:text-ink";
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { supabase } from "../lib/supabaseClient";
+import { leerServicios } from "../lib/publico.js";
 import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
 import Hero from "../components/home/Hero.jsx";
@@ -17,12 +17,9 @@ export default function Home() {
 
   useEffect(() => {
     let activo = true;
-    supabase
-      .from("servicios")
-      .select("*")
-      .eq("activo", true)
-      .order("precio", { ascending: true })
-      .then(({ data }) => activo && setServicios([...(data ?? [])].sort((a, b) => esDestacado(b) - esDestacado(a))));
+    leerServicios()
+      .catch(() => [])
+      .then((data) => activo && setServicios([...data].sort((a, b) => esDestacado(b) - esDestacado(a))));
     return () => {
       activo = false;
     };

@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { CalendarDays, Euro, Home, ListChecks, LogOut, Settings, Users } from "lucide-react";
 import { useAuth } from "../../../context/AuthContext.jsx";
 import { displayNameFromSession } from "../../../utils/dateHelpers.js";
-import logo from "../../../assets/logo.png";
+import logo from "../../../assets/logo.webp";
 import Avatar from "../ui/Avatar.jsx";
 
 const LINKS = [

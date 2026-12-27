@@ -1,9 +1,7 @@
 import { useNavigate } from "react-router-dom";
-import { motion } from "motion/react";
 import clsx from "clsx";
 import { ArrowUpRight } from "lucide-react";
-import { BlurText, seguirPuntero } from "../fx/Motion.jsx";
-import { EASE } from "../fx/hooks.js";
+import { BlurText, Reveal, seguirPuntero } from "../fx/Motion.jsx";
 import { formatDuracion } from "../../lib/clinicData.js";
 import { iconoServicio } from "../../lib/iconosServicio.js";
 import { SkeletonCard } from "../admin/ui/Skeleton.jsx";
@@ -23,16 +21,12 @@ export default function Servicios({ servicios, esDestacado }) {
             const Icono = iconoServicio(s.nombre);
             const top = esDestacado(s);
             return (
-              <motion.button
-                key={s.id}
+              <Reveal key={s.id} delay={(i % 3) * 0.07} className={top ? "sm:col-span-2" : ""}>
+              <button
                 type="button"
                 onPointerMove={seguirPuntero}
                 onClick={() => navigate("/reservar", { state: { servicioId: s.id } })}
-                initial={{ opacity: 0, y: 36, filter: "blur(10px)" }}
-                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.8, ease: EASE, delay: (i % 3) * 0.08 }}
-                className={clsx("group rounded-4xl text-left", top && "sm:col-span-2")}
+                className="group h-full w-full rounded-4xl text-left"
               >
                 <span
                   className={clsx(
@@ -63,7 +57,8 @@ export default function Servicios({ servicios, esDestacado }) {
                     <span className={clsx("text-[14px]", top ? "text-white/85" : "text-ink-muted")}>{formatDuracion(s.duracion_minutos)}</span>
                   </span>
                 </span>
-              </motion.button>
+              </button>
+              </Reveal>
             );
           })}
         </div>
