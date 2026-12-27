@@ -2,20 +2,27 @@ import { Plus, CalendarX } from "lucide-react";
 import AppointmentCard from "./AppointmentCard.jsx";
 import EmptyState from "../ui/EmptyState.jsx";
 import { useAppointments } from "../../../context/AppointmentsContext.jsx";
+import { seSolapaConOcupadas } from "../../../lib/clinicData.js";
 
 export default function DayAgenda({ fecha, onOpenCita, onNewAt, isToday, nowHHmm }) {
-  const { getByFecha, slotsForDate } = useAppointments();
+  const { getByFecha, slotsForDate, horasOcupadas } = useAppointments();
   const slots = slotsForDate(fecha, 30);
-  const byHora = new Map(getByFecha(fecha).filter((c) => c.estado !== "cancelada").map((c) => [c.horaInicio, c]));
+  const ocupadas = horasOcupadas(fecha);
+  const citas = getByFecha(fecha).filter((c) => c.estado !== "cancelada");
 
-  if (slots.length === 0) {
+  if (slots.length === 0 && citas.length === 0) {
     return (
       <EmptyState icon={CalendarX} title="Clínica cerrada" description="No hay horario de atención configurado para este día." />
     );
   }
 
-  const rows = slots.map((hora) => ({ kind: "slot", hora }));
-  if (isToday && nowHHmm >= slots[0] && nowHHmm <= slots[slots.length - 1]) {
+  // Todas las citas, empiecen a la hora que empiecen (las de 20 min pueden ser
+  // a las 10:20), y solo los huecos que ninguna cita ocupa.
+  const libres = slots.filter((h) => !seSolapaConOcupadas(ocupadas, h, 30));
+  const rows = [...citas.map((c) => ({ kind: "cita", hora: c.horaInicio, cita: c })), ...libres.map((hora) => ({ kind: "libre", hora }))].sort(
+    (a, b) => a.hora.localeCompare(b.hora)
+  );
+  if (isToday && rows.length > 0 && nowHHmm >= rows[0].hora && nowHHmm <= rows[rows.length - 1].hora) {
     let idx = rows.findIndex((r) => r.hora > nowHHmm);
     if (idx === -1) idx = rows.length;
     rows.splice(idx, 0, { kind: "now" });
@@ -30,8 +37,8 @@ export default function DayAgenda({ fecha, onOpenCita, onNewAt, isToday, nowHHmm
             <span className="text-[11px] font-semibold tabular-nums text-rose-500">{nowHHmm}</span>
             <span className="h-px flex-1 bg-rose-200" />
           </div>
-        ) : byHora.has(row.hora) ? (
-          <AppointmentCard key={row.hora} cita={byHora.get(row.hora)} onClick={() => onOpenCita(byHora.get(row.hora))} />
+        ) : row.kind === "cita" ? (
+          <AppointmentCard key={row.cita.id} cita={row.cita} onClick={() => onOpenCita(row.cita)} />
         ) : (
           <button
             key={row.hora}
