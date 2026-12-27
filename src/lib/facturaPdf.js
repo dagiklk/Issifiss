@@ -29,8 +29,9 @@ function formatImporte(n) {
   return `${Number(n).toFixed(2).replace(".", ",")}€`;
 }
 
-// factura: { numero, fecha, concepto, importe, formaPago, nombreCliente, dniCliente }
-export function generarFacturaPdf(factura) {
+// factura: fila de la tabla "facturas" (numero, fecha, concepto, importe,
+// forma_pago, nombre_cliente, dni_cliente). Devuelve el documento jsPDF.
+export function crearFacturaPdf(factura) {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const pageWidth = doc.internal.pageSize.getWidth();
   const marginX = 20;
@@ -95,9 +96,12 @@ export function generarFacturaPdf(factura) {
 
   let yCliente = y;
   doc.setFont("helvetica", "normal");
-  doc.text(`Nombre: ${factura.nombreCliente}`, rightColX, yCliente);
-  yCliente += 6;
-  doc.text(`DNI/NIF: ${factura.dniCliente}`, rightColX, yCliente);
+  // Un nombre largo salta de línea en vez de salirse de la hoja.
+  for (const linea of doc.splitTextToSize(`Nombre: ${factura.nombre_cliente}`, 78)) {
+    doc.text(linea, rightColX, yCliente);
+    yCliente += 6;
+  }
+  doc.text(`DNI/NIF: ${factura.dni_cliente}`, rightColX, yCliente);
 
   // Tabla concepto / importe
   y = Math.max(yEmisor, yCliente) + 10;
@@ -152,7 +156,7 @@ export function generarFacturaPdf(factura) {
   doc.text("FORMA DE PAGO:", marginX, y);
   doc.setFont("helvetica", "normal");
   doc.setTextColor(...INK);
-  doc.text(FORMA_PAGO_LABEL[factura.formaPago] || String(factura.formaPago).toUpperCase(), marginX + 38, y);
+  doc.text(FORMA_PAGO_LABEL[factura.forma_pago] || String(factura.forma_pago).toUpperCase(), marginX + 38, y);
 
   y += 4;
   doc.setDrawColor(...LINE);
@@ -174,5 +178,5 @@ export function generarFacturaPdf(factura) {
   doc.setTextColor(...TEAL_DARK);
   doc.text("ISSIFISS · Fisioterapia Avanzada", pageWidth / 2, footerY + 20, { align: "center" });
 
-  doc.save(`Factura_${factura.numero}.pdf`);
+  return doc;
 }

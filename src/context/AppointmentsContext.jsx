@@ -33,6 +33,7 @@ export function AppointmentsProvider({ children }) {
   const [pacientes, setPacientes] = useState([]);
   const [servicios, setServicios] = useState([]);
   const [disponibilidad, setDisponibilidad] = useState([]);
+  const [facturas, setFacturas] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -80,26 +81,38 @@ export function AppointmentsProvider({ children }) {
     setServicios((data || []).map(toUiServicio));
   }, []);
 
+  const refreshFacturas = useCallback(async () => {
+    const { data, error } = await supabase.from("facturas").select("*").order("numero", { ascending: false });
+    if (error) {
+      setError(error);
+      return [];
+    }
+    setFacturas(data || []);
+    return data || [];
+  }, []);
+
   useEffect(() => {
     let active = true;
 
     async function loadAll() {
       setLoading(true);
-      const [citasRes, pacientesRes, serviciosRes, dispoRes] = await Promise.all([
+      const [citasRes, pacientesRes, serviciosRes, dispoRes, facturasRes] = await Promise.all([
         supabase.from("citas").select(CITA_SELECT).order("fecha_hora_inicio"),
         supabase.from("pacientes").select("*").order("nombre"),
         supabase.from("servicios").select("*").eq("activo", true).order("nombre"),
         supabase.from("disponibilidad").select("*").eq("activo", true).order("dia_semana"),
+        supabase.from("facturas").select("*").order("numero", { ascending: false }),
       ]);
       if (!active) return;
 
-      const firstError = citasRes.error || pacientesRes.error || serviciosRes.error || dispoRes.error;
+      const firstError = citasRes.error || pacientesRes.error || serviciosRes.error || dispoRes.error || facturasRes.error;
       if (firstError) setError(firstError);
 
       setCitas((citasRes.data || []).map(toUiCita));
       setPacientes((pacientesRes.data || []).map(toUiPaciente));
       setServicios((serviciosRes.data || []).map(toUiServicio));
       setDisponibilidad(dispoRes.data || []);
+      setFacturas(facturasRes.data || []);
       setLoading(false);
     }
     loadAll();
@@ -186,17 +199,25 @@ export function AppointmentsProvider({ children }) {
       p_forma_pago: formaPago,
       p_dni_cliente: dni.trim(),
     });
-    if (error) throw error;
+    if (error) {
+      // Otra pestaña o dispositivo ya la había emitido: se usa esa.
+      if (error.code === "23505") {
+        const existente = (await refreshFacturas()).find((f) => f.cita_id === citaId);
+        if (existente) return existente;
+      }
+      throw error;
+    }
 
     // Si el paciente no tenía DNI guardado, crear_factura() lo acaba de
     // rellenar en la base de datos — reflejamos eso aquí para que no haga
     // falta recargar el panel para que la próxima factura ya lo traiga solo.
+    setFacturas((prev) => [data, ...prev.filter((f) => f.id !== data.id)]);
     setPacientes((prev) =>
       prev.map((p) => (p.id === data.paciente_id && !p.dni ? { ...p, dni: data.dni_cliente } : p))
     );
 
     return data;
-  }, []);
+  }, [refreshFacturas]);
 
   const updateNotas = useCallback(
     async (citaId, notas) => {
@@ -301,6 +322,9 @@ export function AppointmentsProvider({ children }) {
     [citas, servicios]
   );
 
+  function facturaDeCita(citaId) {
+    return facturas.find((f) => f.cita_id === citaId) || null;
+  }
   function getByFecha(fechaISO) {
     return citas.filter((c) => c.fecha === fechaISO);
   }
@@ -341,6 +365,7 @@ export function AppointmentsProvider({ children }) {
       pacientes,
       servicios,
       disponibilidad,
+      facturas,
       loading,
       error,
       updateStatus,
@@ -351,6 +376,7 @@ export function AppointmentsProvider({ children }) {
       actualizarNotasPaciente,
       guardarFranjasDia,
       generarFactura,
+      facturaDeCita,
       getByFecha,
       getByPaciente,
       getProxima,
@@ -365,6 +391,7 @@ export function AppointmentsProvider({ children }) {
       pacientes,
       servicios,
       disponibilidad,
+      facturas,
       loading,
       error,
       updateStatus,
@@ -375,6 +402,7 @@ export function AppointmentsProvider({ children }) {
       actualizarNotasPaciente,
       guardarFranjasDia,
       generarFactura,
+      facturaDeCita,
       refreshCitas,
     ]
   );

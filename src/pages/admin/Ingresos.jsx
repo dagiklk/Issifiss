@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
 import { format, subMonths, startOfMonth, isSameMonth } from "date-fns";
 import { es } from "date-fns/locale";
-import { ChevronLeft, ChevronRight, Euro, CalendarCheck2, UserX } from "lucide-react";
+import { ChevronLeft, ChevronRight, Euro, CalendarCheck2, FileText, UserX } from "lucide-react";
 import PageHeader from "../../components/admin/layout/PageHeader.jsx";
 import Card from "../../components/admin/ui/Card.jsx";
+import FacturaAcciones from "../../components/admin/appointments/FacturaAcciones.jsx";
 import EmptyState from "../../components/admin/ui/EmptyState.jsx";
 import { useAppointments } from "../../context/AppointmentsContext.jsx";
 import { patientFullName } from "../../lib/clinicData.js";
@@ -27,7 +28,7 @@ function StatTile({ label, value, sub, icon: Icon, tone }) {
 }
 
 export default function Ingresos() {
-  const { citas } = useAppointments();
+  const { citas, facturas } = useAppointments();
   const [mes, setMes] = useState(() => startOfMonth(new Date()));
 
   const mesISO = format(mes, "yyyy-MM");
@@ -38,6 +39,7 @@ export default function Ingresos() {
     () => citasDelMes.filter((c) => c.estado === "completada").sort((a, b) => (b.fecha + b.horaInicio).localeCompare(a.fecha + a.horaInicio)),
     [citasDelMes]
   );
+  const facturasDelMes = facturas.filter((f) => f.fecha.startsWith(mesISO));
   const noAsistio = citasDelMes.filter((c) => c.estado === "no_asistio");
 
   const ingresos = completadas.reduce((sum, c) => sum + (Number(c.precio) || 0), 0);
@@ -110,6 +112,33 @@ export default function Ingresos() {
             ))}
           </div>
         </Card>
+
+        <div className="mt-6">
+          <p className="mb-2.5 px-1 label">Facturas de este mes</p>
+          <Card className="overflow-hidden p-0">
+            {facturasDelMes.length === 0 ? (
+              <EmptyState
+                icon={FileText}
+                title="Sin facturas"
+                description="Puedes generarlas desde cualquier sesión completada."
+                className="py-8"
+              />
+            ) : (
+              facturasDelMes.map((f) => (
+                <div key={f.id} className="flex items-center gap-2 border-b border-line py-2.5 pl-5 pr-3 last:border-b-0">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[14px] font-medium text-ink">{f.nombre_cliente}</p>
+                    <p className="truncate text-[13px] text-ink-muted">
+                      {f.numero} · {formatShortDate(f.fecha)}
+                    </p>
+                  </div>
+                  <p className="shrink-0 text-[14px] font-semibold text-ink">{formatEUR(f.importe)}</p>
+                  <FacturaAcciones factura={f} compacto />
+                </div>
+              ))
+            )}
+          </Card>
+        </div>
 
         <div className="mt-6">
           <p className="mb-2.5 px-1 label">

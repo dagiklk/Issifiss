@@ -8,6 +8,7 @@ import Button from "../ui/Button.jsx";
 import StatusBadge from "../ui/StatusBadge.jsx";
 import DateStrip from "./DateStrip.jsx";
 import TimeSlotPicker from "./TimeSlotPicker.jsx";
+import FacturaAcciones from "./FacturaAcciones.jsx";
 import { patientFullName } from "../../../lib/clinicData.js";
 import { formatLongDate } from "../../../utils/dateHelpers.js";
 import { useAppointments } from "../../../context/AppointmentsContext.jsx";
@@ -34,9 +35,9 @@ function Row({ icon: Icon, label, value }) {
 
 export default function AppointmentDetail({ cita, onClose, onStatusChange }) {
   const navigate = useNavigate();
-  const { updateNotas, reprogramarCita, generarFactura } = useAppointments();
+  const { updateNotas, reprogramarCita, generarFactura, facturaDeCita } = useAppointments();
   const [nota, setNota] = useState(cita.notas || "");
-  // null = vista normal; "preguntar"/"pago" = pasos del flujo de factura,
+  // null = vista normal; "preguntar"/"pago"/"lista" = pasos del flujo de factura,
   // que sustituyen el contenido del sheet tras marcar la cita como
   // completada (ver updateStatus más abajo).
   const [pasoFactura, setPasoFactura] = useState(null);
@@ -52,6 +53,7 @@ export default function AppointmentDetail({ cita, onClose, onStatusChange }) {
   const [savingNota, setSavingNota] = useState(false);
   const [savingEstado, setSavingEstado] = useState(false);
   const { paciente, tratamiento } = cita;
+  const factura = facturaDeCita(cita.id);
 
   const [editandoFecha, setEditandoFecha] = useState(false);
   const [editFecha, setEditFecha] = useState(cita.fecha);
@@ -99,7 +101,7 @@ export default function AppointmentDetail({ cita, onClose, onStatusChange }) {
       toast.success(message);
       // Al completar una sesión, en vez de cerrar el sheet directamente se
       // ofrece generar su factura — el cierre queda en manos de esa
-      // respuesta (responderPreguntaFactura / generarFacturaYDescargar).
+      // respuesta (responderPreguntaFactura / emitirFactura).
       if (next === "completada") {
         setPasoFactura("preguntar");
       } else {
@@ -120,27 +122,16 @@ export default function AppointmentDetail({ cita, onClose, onStatusChange }) {
     setPasoFactura("pago");
   }
 
-  async function generarFacturaYDescargar() {
+  async function emitirFactura() {
     if (!dni.trim()) {
       toast.error("Introduce el DNI/NIF del cliente.");
       return;
     }
     setGenerandoFactura(true);
     try {
-      const factura = await generarFactura(cita.id, { formaPago, dni });
-      // El generador de PDF pesa mucho: se descarga solo al hacer una factura.
-      const { generarFacturaPdf } = await import("../../../lib/facturaPdf.js");
-      generarFacturaPdf({
-        numero: factura.numero,
-        fecha: factura.fecha,
-        concepto: factura.concepto,
-        importe: factura.importe,
-        formaPago: factura.forma_pago,
-        nombreCliente: factura.nombre_cliente,
-        dniCliente: factura.dni_cliente,
-      });
-      toast.success(`Factura ${factura.numero} generada`);
-      onClose?.();
+      const nueva = await generarFactura(cita.id, { formaPago, dni });
+      toast.success(`Factura ${nueva.numero} generada`);
+      setPasoFactura("lista");
     } catch (err) {
       toast.error(err.message || "No se pudo generar la factura.");
     } finally {
@@ -226,13 +217,28 @@ export default function AppointmentDetail({ cita, onClose, onStatusChange }) {
         </div>
 
         <div className="mt-1 flex gap-2">
-          <Button variant="secondary" block disabled={generandoFactura} onClick={() => setPasoFactura("preguntar")}>
+          <Button variant="secondary" block disabled={generandoFactura} onClick={() => setPasoFactura(cita.estado === "completada" ? null : "preguntar")}>
             Atrás
           </Button>
-          <Button variant="accent" block disabled={generandoFactura} onClick={generarFacturaYDescargar}>
+          <Button variant="accent" block disabled={generandoFactura} onClick={emitirFactura}>
             {generandoFactura ? "Generando…" : "Generar factura"}
           </Button>
         </div>
+      </div>
+    );
+  }
+
+  if (pasoFactura === "lista" && factura) {
+    return (
+      <div className="flex flex-col gap-5 pt-2">
+        <div className="flex flex-col items-center text-center">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-sage-50 text-sage-700">
+            <FileText size={24} strokeWidth={1.8} />
+          </span>
+          <p className="mt-4 text-[15px] font-semibold text-ink">Factura {factura.numero}</p>
+          <p className="mt-1 text-[14px] text-ink-muted">Queda guardada en esta cita y en Ingresos.</p>
+        </div>
+        <FacturaAcciones factura={factura} />
       </div>
     );
   }
@@ -325,7 +331,19 @@ export default function AppointmentDetail({ cita, onClose, onStatusChange }) {
         )}
       </div>
 
+      {cita.estado === "completada" && factura && (
+        <div className="mt-5">
+          <p className="label mb-2">Factura {factura.numero}</p>
+          <FacturaAcciones factura={factura} />
+        </div>
+      )}
+
       <div className="mt-5 flex flex-col gap-2">
+        {cita.estado === "completada" && !factura && (
+          <Button variant="accent" block onClick={() => setPasoFactura("pago")}>
+            <FileText size={16} strokeWidth={2} /> Generar factura
+          </Button>
+        )}
         {cita.estado === "pendiente" && (
           <Button variant="accent" block disabled={savingEstado} onClick={() => updateStatus("confirmada", "Cita confirmada")}>
             Confirmar cita
