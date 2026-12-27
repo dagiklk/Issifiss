@@ -1,4 +1,8 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
+import ScrollManager from "./components/fx/ScrollManager.jsx";
+import Toaster from "./components/admin/ui/Toaster.jsx";
+import PantallaCarga from "./components/PantallaCarga.jsx";
 import Home from "./pages/Home.jsx";
 import Reservar from "./pages/Reservar.jsx";
 import Cancelar from "./pages/Cancelar.jsx";
@@ -6,15 +10,6 @@ import Confirmar from "./pages/Confirmar.jsx";
 import AvisoLegal from "./pages/legal/AvisoLegal.jsx";
 import Privacidad from "./pages/legal/Privacidad.jsx";
 import Terminos from "./pages/legal/Terminos.jsx";
-import Login from "./pages/admin/Login.jsx";
-import Panel from "./pages/admin/Panel.jsx";
-import Agenda from "./pages/admin/Agenda.jsx";
-import Citas from "./pages/admin/Citas.jsx";
-import NuevaCita from "./pages/admin/NuevaCita.jsx";
-import Pacientes from "./pages/admin/Pacientes.jsx";
-import PacienteDetalle from "./pages/admin/PacienteDetalle.jsx";
-import Ajustes from "./pages/admin/Ajustes.jsx";
-import Ingresos from "./pages/admin/Ingresos.jsx";
 import ClienteLogin from "./pages/cliente/Login.jsx";
 import ClienteRegistro from "./pages/cliente/Registro.jsx";
 import MiCuenta from "./pages/cliente/MiCuenta.jsx";
@@ -24,10 +19,27 @@ import NotFound from "./pages/NotFound.jsx";
 import ProtectedRoute from "./routes/ProtectedRoute.jsx";
 import ClientProtectedRoute from "./routes/ClientProtectedRoute.jsx";
 import RedirectIfAdmin from "./routes/RedirectIfAdmin.jsx";
-import AdminShell from "./components/admin/layout/AdminShell.jsx";
+
+// El panel solo lo usa el equipo: se descarga aparte para que la web pública
+// cargue más rápido.
+const AdminShell = lazy(() => import("./components/admin/layout/AdminShell.jsx"));
+const Login = lazy(() => import("./pages/admin/Login.jsx"));
+const Panel = lazy(() => import("./pages/admin/Panel.jsx"));
+const Agenda = lazy(() => import("./pages/admin/Agenda.jsx"));
+const Citas = lazy(() => import("./pages/admin/Citas.jsx"));
+const NuevaCita = lazy(() => import("./pages/admin/NuevaCita.jsx"));
+const Pacientes = lazy(() => import("./pages/admin/Pacientes.jsx"));
+const PacienteDetalle = lazy(() => import("./pages/admin/PacienteDetalle.jsx"));
+const Ajustes = lazy(() => import("./pages/admin/Ajustes.jsx"));
+const Ingresos = lazy(() => import("./pages/admin/Ingresos.jsx"));
 
 export default function App() {
   return (
+    <>
+      <div className="ambient" aria-hidden><i /><i /><i /></div>
+      <ScrollManager />
+      <Toaster />
+      <Suspense fallback={<PantallaCarga />}>
     <Routes>
       <Route path="/" element={<Home />} />
       <Route
@@ -80,5 +92,7 @@ export default function App() {
 
       <Route path="*" element={<NotFound />} />
     </Routes>
+      </Suspense>
+    </>
   );
 }

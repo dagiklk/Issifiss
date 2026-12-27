@@ -1,10 +1,16 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import clsx from "clsx";
-import { CalendarCheck2 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { CalendarDays, Clock3 } from "lucide-react";
 import { supabase } from "../lib/supabaseClient";
 import { useAuth } from "../context/AuthContext.jsx";
 import { obtenerPacientePropio } from "../lib/clientePaciente.js";
+import { iconoServicio } from "../lib/iconosServicio.js";
+import { formatDuracion } from "../lib/clinicData.js";
+import { CheckAnimado } from "../components/fx/Motion.jsx";
+import { EASE } from "../components/fx/hooks.js";
+import { SkeletonCard } from "../components/admin/ui/Skeleton.jsx";
 import { toISODate, zonedTimeToUtc } from "../utils/dateHelpers.js";
 import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
@@ -35,6 +41,29 @@ function proximosDias(cantidad = 21) {
   return dias;
 }
 
+// Lo que ya ha elegido, siempre a la vista mientras avanza.
+function Resumen({ servicio, fecha, hora }) {
+  const Icono = iconoServicio(servicio.nombre);
+  return (
+    <div className="mx-4 mb-6 flex items-center gap-3.5 rounded-3xl bg-sage-100/70 p-3.5 lg:mx-8">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sage-600 text-white"><Icono size={20} /></span>
+      <div className="min-w-0 flex-1">
+        <p className="text-[15px] font-semibold leading-snug text-ink">{servicio.nombre}</p>
+        <p className="mt-0.5 flex flex-wrap gap-x-3 text-[14px] text-ink-soft">
+          <span className="inline-flex items-center gap-1"><Clock3 size={13} /> {formatDuracion(servicio.duracion_minutos)}</span>
+          {fecha && (
+            <span className="inline-flex items-center gap-1">
+              <CalendarDays size={13} /> {fecha.toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "short" })}
+              {hora && `, ${hora}`}
+            </span>
+          )}
+        </p>
+      </div>
+      {servicio.precio != null && <span className="text-[20px] font-light tabular-nums text-ink">{Number(servicio.precio).toLocaleString("es-ES")} €</span>}
+    </div>
+  );
+}
+
 export default function Reservar() {
   const { session, isAdmin, signUp, login } = useAuth();
   const clienteLogueado = Boolean(session) && !isAdmin;
@@ -42,7 +71,7 @@ export default function Reservar() {
   const servicioIdPreseleccionado = location.state?.servicioId ?? null;
 
   const [paso, setPaso] = useState(0);
-  const [servicios, setServicios] = useState([]);
+  const [servicios, setServicios] = useState(null);
   const [servicioSeleccionado, setServicioSeleccionado] = useState(null);
   const [fechaSeleccionada, setFechaSeleccionada] = useState(null);
   const [horaSeleccionada, setHoraSeleccionada] = useState(null);
@@ -127,6 +156,10 @@ export default function Reservar() {
     setHoraSeleccionada(hora);
     setTimeout(() => setPaso(2), 320);
   }
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [paso]);
 
   async function handleLoginInline(e) {
     e.preventDefault();
@@ -221,19 +254,32 @@ export default function Reservar() {
   }
 
   return (
-    <div className="site-app min-h-dvh bg-canvas">
+    <div className="site-app min-h-dvh page-in">
       <Navbar />
-      <div className="mx-auto max-w-2xl px-4 py-8 lg:px-8 lg:py-12">
-        <Card className="overflow-hidden pt-5 lg:pt-6">
+      <div className="mx-auto max-w-3xl px-3 py-8 lg:px-8 lg:py-12">
+        <Card className="overflow-hidden rounded-4xl pt-6 lg:pt-8">
           {paso < 3 && <Stepper steps={STEPS} current={paso} />}
 
-          <div className="px-4 pb-6 lg:px-8">
+          {paso > 0 && paso < 3 && servicioSeleccionado && (
+            <Resumen servicio={servicioSeleccionado} fecha={fechaSeleccionada} hora={horaSeleccionada} />
+          )}
+
+          <AnimatePresence mode="wait">
+          <motion.div
+            key={paso}
+            initial={{ opacity: 0, x: 28, filter: "blur(8px)" }}
+            animate={{ opacity: 1, x: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
+            exit={{ opacity: 0, x: -28, filter: "blur(8px)" }}
+            transition={{ duration: 0.35, ease: EASE }}
+            className="px-4 pb-6 lg:px-8 lg:pb-8"
+          >
             {/* Paso 0: servicio */}
             {paso === 0 && (
               <>
-                <h1 className="mb-4 font-display text-[20px] font-semibold tracking-display text-ink">Elige tu sesión</h1>
+                <h1 className="mb-5 font-display text-[28px] font-semibold tracking-display text-ink">Elige tu sesión</h1>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {servicios.map((servicio) => (
+                  {servicios === null && [0, 1, 2, 3].map((i) => <SkeletonCard key={i} />)}
+                  {servicios?.map((servicio) => (
                     <ServicioCard
                       key={servicio.id}
                       servicio={servicio}
@@ -241,9 +287,9 @@ export default function Reservar() {
                       onSelect={seleccionarServicio}
                     />
                   ))}
-                  {servicios.length === 0 && (
-                    <p className="col-span-full py-6 text-center text-[13.5px] text-ink-faint">
-                      Todavía no hay servicios configurados.
+                  {servicios?.length === 0 && (
+                    <p className="col-span-full py-6 text-center text-[14px] text-ink-faint">
+                      Ahora mismo no podemos mostrar los servicios. Recarga la página o llámanos.
                     </p>
                   )}
                 </div>
@@ -253,10 +299,10 @@ export default function Reservar() {
             {/* Paso 1: horario */}
             {paso === 1 && (
               <>
-                <h1 className="mb-4 font-display text-[20px] font-semibold tracking-display text-ink">Elige un horario</h1>
+                <h1 className="mb-5 font-display text-[28px] font-semibold tracking-display text-ink">Elige un horario</h1>
 
                 <div className="mb-5">
-                  <p className="mb-2.5 text-[12.5px] font-medium uppercase tracking-eyebrow text-ink-faint">Día</p>
+                  <p className="mb-2.5 label">Día</p>
                   <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
                     {proximosDias().map((dia) => {
                       const activo = fechaSeleccionada && dia.getTime() === fechaSeleccionada.getTime();
@@ -269,14 +315,14 @@ export default function Reservar() {
                             setHoraSeleccionada(null);
                           }}
                           className={clsx(
-                            "flex w-[52px] shrink-0 flex-col items-center gap-1 rounded-2xl py-2.5 transition-all duration-150 ease-out active:scale-95",
-                            activo ? "bg-ink text-white shadow-soft" : "border border-line bg-white text-ink hover:border-line-strong"
+                            "flex w-[58px] shrink-0 flex-col items-center gap-0.5 rounded-[20px] py-3 transition-all duration-150 ease-out active:scale-95",
+                            activo ? "bg-gradient-to-b from-sage-600 to-sage-700 text-white shadow-soft" : "glass-soft text-ink hover:border-line-strong"
                           )}
                         >
-                          <span className={clsx("text-[10.5px] font-medium uppercase tracking-eyebrow", activo ? "text-white/70" : "text-ink-faint")}>
+                          <span className={clsx("text-[13px] font-medium ", activo ? "text-white/85" : "text-ink-muted")}>
                             {dia.toLocaleDateString("es-ES", { weekday: "short" }).replace(".", "")}
                           </span>
-                          <span className="text-[16px] font-semibold tabular-nums">{dia.getDate()}</span>
+                          <span className="text-[19px] font-semibold tabular-nums">{dia.getDate()}</span>
                         </button>
                       );
                     })}
@@ -303,7 +349,7 @@ export default function Reservar() {
             {/* Paso 2: datos del paciente */}
             {paso === 2 && (
               <>
-                <h1 className="mb-4 font-display text-[20px] font-semibold tracking-display text-ink">Tus datos</h1>
+                <h1 className="mb-5 font-display text-[28px] font-semibold tracking-display text-ink">Tus datos</h1>
                 {clienteLogueado && datosPaciente.nombre && (
                   <p className="mb-4 rounded-xl bg-sage-50 px-3.5 py-2.5 text-[13px] text-sage-700">
                     Reservando como <strong>{datosPaciente.nombre}</strong>. Puedes corregir cualquier dato si hace falta.
@@ -311,7 +357,7 @@ export default function Reservar() {
                 )}
 
                 {!clienteLogueado && (
-                  <div className="mb-4 rounded-xl border border-line bg-canvas-sunken/60 p-3.5">
+                  <div className="mb-4 rounded-2xl bg-white/70 p-4">
                     {!mostrarLogin ? (
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <p className="text-[13px] text-ink-soft">¿Ya tienes cuenta con nosotros?</p>
@@ -330,7 +376,7 @@ export default function Reservar() {
                           <button
                             type="button"
                             onClick={() => setMostrarLogin(false)}
-                            className="text-[12.5px] text-ink-faint underline underline-offset-2"
+                            className="text-[14px] text-ink-faint underline underline-offset-2"
                           >
                             Cancelar
                           </button>
@@ -342,17 +388,17 @@ export default function Reservar() {
                             placeholder="tucorreo@ejemplo.com"
                             value={loginEmail}
                             onChange={(e) => setLoginEmail(e.target.value)}
-                            className="h-10 w-full rounded-lg border border-line bg-white px-3 text-[13.5px] text-ink placeholder:text-ink-faint focus:border-sage-300 focus:outline-none"
+                            className="field field-sm"
                           />
                           <input
                             type="password"
                             placeholder="Contraseña"
                             value={loginPassword}
                             onChange={(e) => setLoginPassword(e.target.value)}
-                            className="h-10 w-full rounded-lg border border-line bg-white px-3 text-[13.5px] text-ink placeholder:text-ink-faint focus:border-sage-300 focus:outline-none"
+                            className="field field-sm"
                           />
                         </div>
-                        {loginError && <p className="text-[12.5px] text-rose-600">{loginError}</p>}
+                        {loginError && <p className="text-[14px] text-rose-600">{loginError}</p>}
                         <Button type="submit" variant="accent" size="sm" disabled={loginCargando}>
                           {loginCargando ? "Entrando…" : "Entrar"}
                         </Button>
@@ -378,10 +424,8 @@ export default function Reservar() {
             {/* Paso 3: confirmación */}
             {paso === 3 && citaConfirmada && (
               <div className="flex flex-col items-center py-4 text-center">
-                <span className="flex h-16 w-16 items-center justify-center rounded-full bg-sage-50 text-sage-600">
-                  <CalendarCheck2 size={28} strokeWidth={2} />
-                </span>
-                <h1 className="mt-5 font-display text-[20px] font-semibold tracking-display text-ink">¡Solicitud enviada!</h1>
+                <CheckAnimado />
+                <h1 className="mt-5 font-display text-[28px] font-semibold tracking-display text-ink">Solicitud enviada</h1>
                 <p className="mt-1.5 text-[14px] text-ink-muted">
                   {servicioSeleccionado.nombre} ·{" "}
                   {fechaSeleccionada.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" })} ·{" "}
@@ -412,7 +456,8 @@ export default function Reservar() {
                 </a>
               </div>
             )}
-          </div>
+          </motion.div>
+          </AnimatePresence>
         </Card>
       </div>
       <Footer />

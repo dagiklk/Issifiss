@@ -9,12 +9,12 @@ export default function Switch({ checked, onChange, label }) {
       onClick={() => onChange(!checked)}
       className={clsx(
         "relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200 ease-out",
-        checked ? "bg-sage-600" : "bg-canvas-sunken"
+        checked ? "bg-sage-600" : "bg-ink/20"
       )}
     >
       <span
         className={clsx(
-          "absolute top-0.5 h-6 w-6 rounded-full bg-white shadow-softer transition-transform duration-200 ease-out",
+          "absolute left-0 top-0.5 h-6 w-6 rounded-full bg-white shadow-softer transition-transform duration-200 ease-out",
           checked ? "translate-x-[22px]" : "translate-x-0.5"
         )}
       />

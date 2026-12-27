@@ -78,7 +78,7 @@ export default function Agenda() {
             <h2 className="text-[15px] font-semibold text-ink">{capitalize(formatLongDate(selected))}</h2>
             <div className="flex items-center gap-1.5">
               {selected !== today && (
-                <button onClick={() => setSelected(today)} className="mr-1 text-[12.5px] font-medium text-sage-600">
+                <button onClick={() => setSelected(today)} className="mr-1 text-[14px] font-medium text-sage-700">
                   Hoy
                 </button>
               )}
@@ -103,7 +103,7 @@ export default function Agenda() {
           <div className="flex items-center justify-between px-4 pb-3 pt-1 lg:px-8">
             <h2 className="text-[15px] font-semibold capitalize text-ink">{weekLabel}</h2>
             <div className="flex items-center gap-1.5">
-              <button onClick={() => setSelected(today)} className="mr-1 text-[12.5px] font-medium text-sage-600">
+              <button onClick={() => setSelected(today)} className="mr-1 text-[14px] font-medium text-sage-700">
                 Esta semana
               </button>
               <IconButton aria-label="Semana anterior" size="sm" variant="solid" onClick={() => shiftWeek(-1)}>

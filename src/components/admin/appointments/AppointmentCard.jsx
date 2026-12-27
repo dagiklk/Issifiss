@@ -18,7 +18,7 @@ export default function AppointmentCard({ cita, onClick, compact }) {
     <button
       onClick={onClick}
       className={clsx(
-        "group flex w-full items-center gap-3 rounded-2xl border border-line bg-white text-left transition-[transform,box-shadow] duration-150 ease-out active:scale-[0.985] hover:shadow-soft",
+        "group flex w-full items-center gap-3 glass-soft rounded-3xl text-left glass-press",
         compact ? "p-3" : "p-3.5"
       )}
     >
@@ -28,19 +28,19 @@ export default function AppointmentCard({ cita, onClick, compact }) {
           {horaInicio}
         </span>
         {!compact && (
-          <span className="flex items-center gap-1 text-[11.5px] text-ink-faint">
+          <span className="flex items-center gap-1 text-[13px] text-ink-faint">
             <Clock size={11} strokeWidth={2} />
             {cita.duracionMin} min
           </span>
         )}
       </div>
-      <Avatar name={patientFullName(paciente)} size="sm" />
+      <Avatar name={patientFullName(paciente)} size="sm" className={compact ? undefined : "hidden sm:inline-flex"} />
       <div className="min-w-0 flex-1">
         <p className={clsx("truncate text-[14.5px] font-medium", cancelled ? "text-ink-faint" : "text-ink")}>
           {patientFullName(paciente)}
         </p>
         {!compact && (
-          <p className="truncate text-[12.5px] text-ink-muted">{tratamiento?.nombre}</p>
+          <p className="truncate text-[14px] text-ink-muted">{tratamiento?.nombre}</p>
         )}
       </div>
       {compact ? (

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { CheckCircle2 } from "lucide-react";
+import { CheckAnimado } from "../components/fx/Motion.jsx";
 import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
 import Card from "../components/admin/ui/Card.jsx";
@@ -88,17 +88,17 @@ export default function Confirmar() {
   }
 
   return (
-    <div className="site-app min-h-dvh bg-canvas">
+    <div className="site-app min-h-dvh page-in">
       <Navbar />
       <div className="mx-auto max-w-md px-4 py-8 lg:px-8 lg:py-12">
-        <Card className="p-6 text-center lg:p-8">
-          {cargando && <p className="text-[13.5px] text-ink-faint">Buscando la cita…</p>}
+        <Card className="rounded-4xl p-7 text-center lg:p-9">
+          {cargando && <p className="text-[14px] text-ink-faint">Buscando la cita…</p>}
 
           {!cargando && error && <p className="mb-3 text-[14px] text-rose-600">{error}</p>}
 
           {!cargando && cita && !confirmada && (
             <>
-              <h1 className="mb-1.5 font-display text-[19px] font-semibold tracking-display text-ink">
+              <h1 className="mb-1.5 font-display text-[26px] font-semibold tracking-display text-ink">
                 {cita.servicios?.nombre}
               </h1>
               <p className="text-[14px] text-ink-muted">{cita.pacientes?.nombre}</p>
@@ -121,7 +121,7 @@ export default function Confirmar() {
                   {confirmando ? "Confirmando…" : "Confirmar cita"}
                 </Button>
               ) : (
-                <p className="text-[13.5px] text-ink-faint">
+                <p className="text-[14px] text-ink-faint">
                   {
                     {
                       cancelada: "Esta cita ya está cancelada, no se puede confirmar.",
@@ -136,10 +136,8 @@ export default function Confirmar() {
 
           {confirmada && cita && (
             <>
-              <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-sage-50 text-sage-600">
-                <CheckCircle2 size={28} strokeWidth={2} />
-              </span>
-              <h1 className="mt-5 font-display text-[19px] font-semibold tracking-display text-ink">Cita confirmada</h1>
+              <CheckAnimado />
+              <h1 className="mt-5 font-display text-[26px] font-semibold tracking-display text-ink">Cita confirmada</h1>
               <p className="mt-1.5 text-[14px] text-ink-muted">{cita.servicios?.nombre}</p>
               <p className="text-[14px] text-ink-muted">
                 {new Date(cita.fecha_hora_inicio).toLocaleString("es-ES", {

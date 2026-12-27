@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { Compass } from "lucide-react";
 import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
 import Card from "../components/admin/ui/Card.jsx";
@@ -7,15 +6,12 @@ import Button from "../components/admin/ui/Button.jsx";
 
 export default function NotFound() {
   return (
-    <div className="site-app min-h-dvh bg-canvas">
+    <div className="site-app min-h-dvh page-in">
       <Navbar />
       <div className="mx-auto max-w-md px-4 py-8 lg:px-8 lg:py-12">
-        <Card className="p-6 text-center lg:p-8">
-          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-canvas-sunken text-ink-muted">
-            <Compass size={28} strokeWidth={1.8} />
-          </span>
-          <p className="mt-5 text-[13px] font-semibold uppercase tracking-eyebrow text-ink-faint">Error 404</p>
-          <h1 className="mt-1.5 font-display text-[19px] font-semibold tracking-display text-ink">
+        <Card className="rounded-4xl p-7 text-center lg:p-9">
+          <p className="bg-gradient-to-b from-ink to-sage-600 bg-clip-text text-[120px] font-extralight leading-none tracking-[-0.06em] text-transparent">404</p>
+          <h1 className="mt-1.5 font-display text-[26px] font-semibold tracking-display text-ink">
             Esta página no existe
           </h1>
           <p className="mt-1.5 text-[14px] text-ink-muted">

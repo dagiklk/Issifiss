@@ -97,8 +97,8 @@ export default function Citas() {
             key={e.value}
             onClick={() => setEstado(e.value)}
             className={clsx(
-              "shrink-0 rounded-full border px-3 py-1.5 text-[12.5px] font-medium transition-colors duration-150",
-              estado === e.value ? "border-ink bg-ink text-white" : "border-line bg-white text-ink-muted hover:border-line-strong"
+              "shrink-0 rounded-full border px-3 py-1.5 text-[14px] font-medium transition-colors duration-150",
+              estado === e.value ? "border-transparent bg-ink text-white" : "glass-soft text-ink-muted hover:border-line-strong"
             )}
           >
             {e.label}
@@ -117,7 +117,7 @@ export default function Citas() {
           <div className="flex flex-col gap-5">
             {grouped.map((group, i) => (
               <div key={group.label || i}>
-                {group.label && <p className="mb-2 text-[12.5px] font-medium text-ink-faint">{group.label}</p>}
+                {group.label && <p className="mb-2 text-[14px] font-medium text-ink-faint">{group.label}</p>}
                 <div className="flex flex-col gap-2">
                   {group.items.map((c) => (
                     <AppointmentCard key={c.id} cita={c} onClick={() => setOpenCita(c)} />

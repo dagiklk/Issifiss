@@ -28,7 +28,7 @@ export default function Sheet({ open, onOpenChange, title, description, children
         {open && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-6">
             <motion.div
-              className="absolute inset-0 bg-ink/35 backdrop-blur-[2px]"
+              className="absolute inset-0 bg-ink/30 backdrop-blur-md"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -39,9 +39,9 @@ export default function Sheet({ open, onOpenChange, title, description, children
               role="dialog"
               aria-modal="true"
               aria-label={title}
-              className="relative z-10 flex max-h-[85vh] w-full max-w-[440px] flex-col overflow-hidden rounded-3xl bg-white shadow-raised"
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
+              className="relative z-10 flex max-h-[85vh] w-full max-w-[440px] flex-col overflow-hidden rounded-4xl border border-white bg-canvas/90 shadow-raised backdrop-blur-2xl"
+              initial={{ opacity: 0, scale: 0.92, y: 24, filter: "blur(10px)" }}
+              animate={{ opacity: 1, scale: 1, y: 0, filter: "blur(0px)" }}
               exit={{ opacity: 0, scale: 0.97 }}
               transition={{ type: "spring", duration: 0.4, bounce: 0 }}
             >
@@ -65,10 +65,10 @@ export default function Sheet({ open, onOpenChange, title, description, children
   return (
     <Drawer.Root open={open} onOpenChange={onOpenChange}>
       <Drawer.Portal>
-        <Drawer.Overlay className="fixed inset-0 z-50 bg-ink/35 backdrop-blur-[2px]" />
+        <Drawer.Overlay className="fixed inset-0 z-50 bg-ink/30 backdrop-blur-md" />
         <Drawer.Content
           aria-describedby={undefined}
-          className="fixed bottom-0 left-0 right-0 z-50 flex max-h-[88vh] flex-col rounded-t-3xl bg-white shadow-sheet outline-none"
+          className="fixed bottom-0 left-0 right-0 z-50 flex max-h-[88vh] flex-col rounded-t-4xl border-t border-white bg-canvas/95 shadow-sheet backdrop-blur-2xl outline-none"
         >
           <div className="mx-auto mt-3 h-1.5 w-9 shrink-0 rounded-full bg-line-strong" />
           <div className="flex items-start justify-between gap-3 px-5 pb-2 pt-4">

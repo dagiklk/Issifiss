@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import clsx from "clsx";
-import { XCircle, CalendarClock, CheckCircle2 } from "lucide-react";
+import { CalendarClock, CheckCircle2 } from "lucide-react";
+import { CheckAnimado } from "../components/fx/Motion.jsx";
 import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
 import Card from "../components/admin/ui/Card.jsx";
@@ -150,17 +151,17 @@ export default function Cancelar() {
   }
 
   return (
-    <div className="site-app min-h-dvh bg-canvas">
+    <div className="site-app min-h-dvh page-in">
       <Navbar />
       <div className={clsx("mx-auto px-4 py-8 lg:px-8 lg:py-12", reprogramando ? "max-w-xl" : "max-w-md")}>
-        <Card className="p-6 text-center lg:p-8">
-          {cargando && <p className="text-[13.5px] text-ink-faint">Buscando tu cita…</p>}
+        <Card className="rounded-4xl p-7 text-center lg:p-9">
+          {cargando && <p className="text-[14px] text-ink-faint">Buscando tu cita…</p>}
 
           {!cargando && error && <p className="mb-3 text-[14px] text-rose-600">{error}</p>}
 
           {!cargando && cita && !cancelada && !reprogramando && (
             <>
-              <h1 className="mb-1.5 font-display text-[19px] font-semibold tracking-display text-ink">{cita.servicios?.nombre}</h1>
+              <h1 className="mb-1.5 font-display text-[26px] font-semibold tracking-display text-ink">{cita.servicios?.nombre}</h1>
               <p className="text-[14px] text-ink-muted">
                 {new Date(cita.fecha_hora_inicio).toLocaleString("es-ES", {
                   weekday: "long",
@@ -176,7 +177,7 @@ export default function Cancelar() {
               </div>
 
               {reprogramada && (
-                <p className="mb-4 flex items-center justify-center gap-1.5 text-[13.5px] font-medium text-sage-700">
+                <p className="mb-4 flex items-center justify-center gap-1.5 text-[14px] font-medium text-sage-700">
                   <CheckCircle2 size={16} strokeWidth={2} />
                   Horario actualizado
                 </p>
@@ -193,18 +194,18 @@ export default function Cancelar() {
                   </Button>
                 </div>
               ) : (
-                <p className="text-[13.5px] text-ink-faint">Esta cita ya está cancelada.</p>
+                <p className="text-[14px] text-ink-faint">Esta cita ya está cancelada.</p>
               )}
             </>
           )}
 
           {!cargando && cita && !cancelada && reprogramando && (
             <div className="text-left">
-              <h1 className="mb-1 font-display text-[19px] font-semibold tracking-display text-ink">Cambiar fecha u hora</h1>
-              <p className="mb-4 text-[13.5px] text-ink-muted">{cita.servicios?.nombre}</p>
+              <h1 className="mb-1 font-display text-[26px] font-semibold tracking-display text-ink">Cambiar fecha u hora</h1>
+              <p className="mb-4 text-[14px] text-ink-muted">{cita.servicios?.nombre}</p>
 
               <div className="mb-5">
-                <p className="mb-2.5 text-[12.5px] font-medium uppercase tracking-eyebrow text-ink-faint">Día</p>
+                <p className="mb-2.5 label">Día</p>
                 <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
                   {proximosDias().map((dia) => {
                     const activo = diaSeleccionado && dia.getTime() === diaSeleccionado.getTime();
@@ -217,14 +218,14 @@ export default function Cancelar() {
                           setHoraSeleccionada(null);
                         }}
                         className={clsx(
-                          "flex w-[52px] shrink-0 flex-col items-center gap-1 rounded-2xl py-2.5 transition-all duration-150 ease-out active:scale-95",
-                          activo ? "bg-ink text-white shadow-soft" : "border border-line bg-white text-ink hover:border-line-strong"
+                          "flex w-[58px] shrink-0 flex-col items-center gap-0.5 rounded-[20px] py-3 transition-all duration-150 ease-out active:scale-95",
+                          activo ? "bg-gradient-to-b from-sage-600 to-sage-700 text-white shadow-soft" : "glass-soft text-ink hover:border-line-strong"
                         )}
                       >
-                        <span className={clsx("text-[10.5px] font-medium uppercase tracking-eyebrow", activo ? "text-white/70" : "text-ink-faint")}>
+                        <span className={clsx("text-[13px] font-medium ", activo ? "text-white/85" : "text-ink-muted")}>
                           {dia.toLocaleDateString("es-ES", { weekday: "short" }).replace(".", "")}
                         </span>
-                        <span className="text-[16px] font-semibold tabular-nums">{dia.getDate()}</span>
+                        <span className="text-[19px] font-semibold tabular-nums">{dia.getDate()}</span>
                       </button>
                     );
                   })}
@@ -258,10 +259,8 @@ export default function Cancelar() {
 
           {cancelada && (
             <>
-              <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-rose-50 text-rose-500">
-                <XCircle size={28} strokeWidth={2} />
-              </span>
-              <h1 className="mt-5 font-display text-[19px] font-semibold tracking-display text-ink">Cita cancelada</h1>
+              <CheckAnimado />
+              <h1 className="mt-5 font-display text-[26px] font-semibold tracking-display text-ink">Cita cancelada</h1>
               <p className="mt-1.5 text-[14px] text-ink-muted">
                 El hueco ha quedado libre. Puedes reservar una nueva cita cuando quieras.
               </p>

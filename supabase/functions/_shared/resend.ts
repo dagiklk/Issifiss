@@ -9,6 +9,11 @@ const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
 const RESEND_FROM = Deno.env.get("RESEND_FROM") ?? "issifiss <onboarding@resend.dev>";
 
 export async function enviarEmail(opts: { to: string[]; subject: string; html: string }) {
+  const to = opts.to.filter(Boolean);
+  if (to.length === 0) {
+    console.error("Email sin destinatario (¿falta configurar EMAIL_FISIO?).");
+    return;
+  }
   if (!RESEND_API_KEY) {
     console.error("RESEND_API_KEY no está configurada: no se envía el email.");
     return;
@@ -21,7 +26,7 @@ export async function enviarEmail(opts: { to: string[]; subject: string; html: s
         Authorization: `Bearer ${RESEND_API_KEY}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ from: RESEND_FROM, ...opts }),
+      body: JSON.stringify({ from: RESEND_FROM, ...opts, to }),
     });
 
     if (!respuesta.ok) {
@@ -36,13 +41,15 @@ export async function enviarEmail(opts: { to: string[]; subject: string; html: s
 
 // Cabeceras CORS básicas para permitir llamadas desde el frontend en React
 export const corsHeaders = {
-  "Access-Control-Allow-Origin": "*", // en producción, restringe a tu dominio real
+  // "*" no abre ninguna puerta aquí: estas funciones no usan cookies, así que
+  // otra web no puede actuar en nombre de un paciente que la visite.
+  "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
 export function jsonResponse(body: unknown, status: number): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
 }

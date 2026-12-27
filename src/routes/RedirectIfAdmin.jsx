@@ -1,4 +1,5 @@
 import { Navigate } from "react-router-dom";
+import PantallaCarga from "../components/PantallaCarga.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 
 // Un admin logueado no tiene ningún flujo válido en las páginas públicas de
@@ -13,11 +14,7 @@ export default function RedirectIfAdmin({ children, to = "/admin" }) {
   const { loading, isAdmin } = useAuth();
 
   if (loading) {
-    return (
-      <div className="site-app flex min-h-dvh items-center justify-center bg-canvas">
-        <span className="text-[13.5px] text-ink-muted">Cargando…</span>
-      </div>
-    );
+    return <PantallaCarga />;
   }
 
   if (isAdmin) {

@@ -34,9 +34,11 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { corsHeaders, enviarEmail, jsonResponse } from "../_shared/resend.ts";
+import { dentroDeLimites, encajaEnFranja, escaparHtml, esUuid, ipDe, MAX_DIAS_ANTELACION, MENSAJE_LIMITE } from "../_shared/seguridad.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+// Se mantiene el destinatario actual por si el secreto EMAIL_FISIO no está puesto.
 const EMAIL_FISIO = Deno.env.get("EMAIL_FISIO") ?? "rubio-n13@hotmail.com";
 const TZ = "Europe/Madrid";
 
@@ -104,8 +106,8 @@ async function notificarReprogramacionFisio(datos: {
     subject: `Cita reprogramada: ${datos.pacienteNombre} · ${formatearFecha(datos.nuevo)}`,
     html: `
       <h2>Un paciente ha cambiado la fecha/hora de su cita</h2>
-      <p><strong>Servicio:</strong> ${datos.servicioNombre}</p>
-      <p><strong>Paciente:</strong> ${datos.pacienteNombre}</p>
+      <p><strong>Servicio:</strong> ${escaparHtml(datos.servicioNombre)}</p>
+      <p><strong>Paciente:</strong> ${escaparHtml(datos.pacienteNombre)}</p>
       <p><strong>Antes:</strong> ${formatearFecha(datos.anterior)} a las ${formatearHora(datos.anterior)}</p>
       <p><strong>Ahora:</strong> ${formatearFecha(datos.nuevo)} a las ${formatearHora(datos.nuevo)}</p>
       <p>La cita ha vuelto a quedar pendiente de confirmar desde el panel.</p>
@@ -124,8 +126,8 @@ async function notificarReprogramacionPaciente(datos: {
     subject: `Hemos cambiado tu cita en issifiss · ${formatearFecha(datos.nuevo)}`,
     html: `
       <h2>Nuevo horario registrado</h2>
-      <p>Hola ${datos.pacienteNombre}, hemos actualizado tu cita:</p>
-      <p><strong>Servicio:</strong> ${datos.servicioNombre}</p>
+      <p>Hola ${escaparHtml(datos.pacienteNombre)}, hemos actualizado tu cita:</p>
+      <p><strong>Servicio:</strong> ${escaparHtml(datos.servicioNombre)}</p>
       <p><strong>Nueva fecha:</strong> ${formatearFecha(datos.nuevo)}</p>
       <p><strong>Nueva hora:</strong> ${formatearHora(datos.nuevo)}</p>
       <p>Tu fisio la revisará y te avisaremos por email en cuanto quede confirmada.</p>
@@ -148,15 +150,25 @@ serve(async (req: Request) => {
 
   try {
     const payload: ReprogramarPayload = await req.json().catch(() => ({} as ReprogramarPayload));
-    if (!payload.token || !payload.fecha_hora_inicio) {
+    if (!esUuid(payload.token) || typeof payload.fecha_hora_inicio !== "string") {
       return jsonResponse({ error: "Faltan datos obligatorios" }, 400);
+    }
+
+    if (
+      !(await dentroDeLimites(supabaseAdmin, [
+        { tipo: "reprogramar-ip", valor: ipDe(req), max: 20, minutos: 60 },
+        // Cada cambio envía dos emails: se limita también por cita.
+        { tipo: "reprogramar-cita", valor: payload.token, max: 6, minutos: 24 * 60 },
+      ]))
+    ) {
+      return jsonResponse({ error: MENSAJE_LIMITE }, 429);
     }
 
     const { data: cita, error: buscarError } = await buscarCitaPorToken(payload.token);
     if (buscarError || !cita) {
       return jsonResponse({ error: "No se ha encontrado ninguna cita con ese enlace" }, 404);
     }
-    if (!["pendiente", "confirmada"].includes(cita.estado)) {
+    if (!["pendiente", "confirmada"].includes(cita.estado) || new Date(cita.fecha_hora_inicio).getTime() < Date.now()) {
       return jsonResponse({ error: "Esta cita ya no se puede cambiar de horario" }, 409);
     }
     if (!cita.servicios) {
@@ -170,12 +182,14 @@ serve(async (req: Request) => {
     if (nuevoInicio.getTime() < Date.now()) {
       return jsonResponse({ error: "No se puede elegir una fecha pasada" }, 400);
     }
+    if (nuevoInicio.getTime() > Date.now() + MAX_DIAS_ANTELACION * 86_400_000) {
+      return jsonResponse({ error: "Esa fecha está demasiado lejos" }, 400);
+    }
     const nuevoFin = new Date(nuevoInicio.getTime() + cita.servicios.duracion_minutos * 60_000);
 
     // ---- Disponibilidad configurada para ese día/hora ----
     const diaSemana = diaSemanaLocal(nuevoInicio);
     const horaInicioStr = horaLocal(nuevoInicio);
-    const horaFinStr = horaLocal(nuevoFin);
 
     const { data: franjas, error: franjasError } = await supabaseAdmin
       .from("disponibilidad")
@@ -185,9 +199,7 @@ serve(async (req: Request) => {
     if (franjasError) {
       return jsonResponse({ error: "Error comprobando disponibilidad" }, 500);
     }
-    const dentroDeFranja = (franjas ?? []).some(
-      (f) => horaInicioStr >= f.hora_inicio && horaFinStr <= f.hora_fin
-    );
+    const dentroDeFranja = encajaEnFranja(horaInicioStr, cita.servicios.duracion_minutos, franjas ?? []);
     if (!dentroDeFranja) {
       return jsonResponse({ error: "El horario elegido no está disponible" }, 409);
     }

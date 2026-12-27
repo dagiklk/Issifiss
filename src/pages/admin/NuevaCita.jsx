@@ -90,7 +90,7 @@ export default function NuevaCita() {
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: "spring", duration: 0.5, bounce: 0.3 }}
-          className="flex h-16 w-16 items-center justify-center rounded-full bg-sage-50 text-sage-600"
+          className="flex h-16 w-16 items-center justify-center rounded-full bg-sage-50 text-sage-700"
         >
           <Check size={28} strokeWidth={2.4} />
         </motion.div>
@@ -111,7 +111,7 @@ export default function NuevaCita() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl pb-28 lg:pb-8">
+    <div className="mx-auto max-w-2xl pb-24 lg:pb-8">
       <PageHeader title="Nueva cita" back={back} />
       <Stepper steps={STEPS} current={step} />
 
@@ -136,12 +136,12 @@ export default function NuevaCita() {
                         setNuevoPaciente(null);
                       }}
                       className={`flex items-center gap-3 rounded-2xl border p-3 text-left transition-all duration-150 active:scale-[0.985] ${
-                        pacienteId === p.id ? "border-sage-400 bg-sage-50/60" : "border-line bg-white hover:border-line-strong"
+                        pacienteId === p.id ? "border-sage-400 bg-sage-100/70 ring-2 ring-sage-500/60" : "glass-soft hover:bg-white"
                       }`}
                     >
                       <Avatar name={patientFullName(p)} size="sm" />
                       <span className="flex-1 text-[14px] font-medium text-ink">{patientFullName(p)}</span>
-                      {pacienteId === p.id && <Check size={17} strokeWidth={2.4} className="text-sage-600" />}
+                      {pacienteId === p.id && <Check size={17} strokeWidth={2.4} className="text-sage-700" />}
                     </button>
                   ))}
                   {patientResults.length === 0 && !showNuevo && (
@@ -152,7 +152,7 @@ export default function NuevaCita() {
                 {!showNuevo ? (
                   <button
                     onClick={() => setShowNuevo(true)}
-                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-line-strong py-3 text-[13.5px] font-medium text-ink-muted transition-colors hover:border-sage-300 hover:text-sage-700"
+                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-sage-500/50 py-3 text-[14px] font-medium text-ink-muted transition-colors hover:border-sage-300 hover:text-sage-700"
                   >
                     <UserPlus size={16} strokeWidth={2} />
                     Paciente nuevo
@@ -165,20 +165,20 @@ export default function NuevaCita() {
                         value={nombreNuevo}
                         onChange={(e) => setNombreNuevo(e.target.value)}
                         placeholder="Nombre completo"
-                        className="h-11 rounded-xl border border-line px-3.5 text-[14px] focus:border-sage-300"
+                        className="field"
                       />
                       <input
                         value={telefonoNuevo}
                         onChange={(e) => setTelefonoNuevo(e.target.value)}
                         placeholder="Teléfono"
-                        className="h-11 rounded-xl border border-line px-3.5 text-[14px] focus:border-sage-300"
+                        className="field"
                       />
                       <input
                         value={emailNuevo}
                         onChange={(e) => setEmailNuevo(e.target.value)}
                         placeholder="Email (opcional)"
                         type="email"
-                        className="h-11 rounded-xl border border-line px-3.5 text-[14px] focus:border-sage-300"
+                        className="field"
                       />
                       <Button
                         variant="secondary"
@@ -197,10 +197,10 @@ export default function NuevaCita() {
                 )}
 
                 {nuevoPaciente && (
-                  <div className="mt-3 flex items-center gap-3 rounded-2xl border border-sage-400 bg-sage-50/60 p-3">
+                  <div className="mt-3 flex items-center gap-3 rounded-2xl border border-sage-400 bg-sage-100/70 ring-2 ring-sage-500/60 p-3">
                     <Avatar name={patientFullName(nuevoPaciente)} size="sm" />
                     <span className="flex-1 text-[14px] font-medium text-ink">{patientFullName(nuevoPaciente)} (nuevo)</span>
-                    <Check size={17} strokeWidth={2.4} className="text-sage-600" />
+                    <Check size={17} strokeWidth={2.4} className="text-sage-700" />
                   </div>
                 )}
               </div>
@@ -213,16 +213,16 @@ export default function NuevaCita() {
                     key={s.id}
                     onClick={() => setServicioId(s.id)}
                     className={`flex items-center justify-between gap-3 rounded-2xl border p-4 text-left transition-all duration-150 active:scale-[0.985] ${
-                      servicioId === s.id ? "border-sage-400 bg-sage-50/60" : "border-line bg-white hover:border-line-strong"
+                      servicioId === s.id ? "border-sage-400 bg-sage-100/70 ring-2 ring-sage-500/60" : "glass-soft hover:bg-white"
                     }`}
                   >
                     <span>
                       <span className="block text-[14.5px] font-medium text-ink">{s.nombre}</span>
-                      <span className="text-[12.5px] text-ink-muted">
+                      <span className="text-[14px] text-ink-muted">
                         {s.duracionMin} min{s.precio ? ` · ${Number(s.precio).toFixed(0)} €` : ""}
                       </span>
                     </span>
-                    {servicioId === s.id && <Check size={18} strokeWidth={2.4} className="shrink-0 text-sage-600" />}
+                    {servicioId === s.id && <Check size={18} strokeWidth={2.4} className="shrink-0 text-sage-700" />}
                   </button>
                 ))}
                 {servicios.length === 0 && (
@@ -242,7 +242,7 @@ export default function NuevaCita() {
 
             {step === 4 && !tratamiento && (
               <Card className="p-5 text-center">
-                <p className="text-[13.5px] text-ink-muted">
+                <p className="text-[14px] text-ink-muted">
                   El servicio elegido ya no está disponible (puede que se haya desactivado). Vuelve atrás y elige otro.
                 </p>
               </Card>
@@ -250,12 +250,12 @@ export default function NuevaCita() {
 
             {step === 4 && tratamiento && (
               <Card className="p-5">
-                <p className="mb-4 text-[13px] font-semibold uppercase tracking-eyebrow text-ink-faint">Resumen</p>
+                <p className="mb-4 text-[13px] font-semibold  text-ink-faint">Resumen</p>
                 <div className="flex items-center gap-3 border-b border-line pb-4">
                   <Avatar name={patientFullName(paciente)} size="md" />
                   <div>
                     <p className="text-[15px] font-semibold text-ink">{patientFullName(paciente)}</p>
-                    {paciente.telefono && <p className="text-[12.5px] text-ink-muted">{paciente.telefono}</p>}
+                    {paciente.telefono && <p className="text-[14px] text-ink-muted">{paciente.telefono}</p>}
                   </div>
                 </div>
                 <dl className="mt-4 flex flex-col gap-3 text-[14px]">
@@ -272,7 +272,7 @@ export default function NuevaCita() {
         </AnimatePresence>
       </div>
 
-      <div className="fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-10 border-t border-line bg-white/90 px-4 py-3 backdrop-blur-xl lg:static lg:mt-6 lg:border-0 lg:bg-transparent lg:px-8 lg:py-0">
+      <div className="fixed inset-x-3 bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+5.1rem)] z-10 lg:static lg:mt-6 lg:px-8">
         <div className="mx-auto flex max-w-2xl gap-2.5">
           <Button variant="secondary" onClick={back} className="shrink-0" disabled={submitting}>
             <ChevronLeft size={16} strokeWidth={2.2} className="-ml-1" />

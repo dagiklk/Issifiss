@@ -29,6 +29,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { corsHeaders, enviarEmail, jsonResponse } from "../_shared/resend.ts";
+import { escaparHtml, esUuid } from "../_shared/seguridad.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -77,7 +78,7 @@ serve(async (req: Request) => {
     }
 
     const { cita_id } = await req.json();
-    if (!cita_id) {
+    if (!esUuid(cita_id)) {
       return jsonResponse({ error: "Falta cita_id" }, 400);
     }
 
@@ -98,8 +99,8 @@ serve(async (req: Request) => {
         subject: `Tu cita en issifiss está confirmada · ${formatearFecha(inicio)}`,
         html: `
           <h2>¡Tu cita está confirmada!</h2>
-          <p>Hola ${cita.pacientes.nombre}, tu fisio ha confirmado tu reserva:</p>
-          <p><strong>Servicio:</strong> ${cita.servicios?.nombre ?? "Sesión"}</p>
+          <p>Hola ${escaparHtml(cita.pacientes.nombre)}, tu fisio ha confirmado tu reserva:</p>
+          <p><strong>Servicio:</strong> ${escaparHtml(cita.servicios?.nombre ?? "Sesión")}</p>
           <p><strong>Fecha:</strong> ${formatearFecha(inicio)}</p>
           <p><strong>Hora:</strong> ${formatearHora(inicio)}</p>
           <p>¡Te esperamos!</p>

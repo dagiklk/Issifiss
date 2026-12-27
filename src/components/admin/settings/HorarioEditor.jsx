@@ -11,7 +11,7 @@ import { DIAS_SEMANA } from "../../../lib/clinicData.js";
 // Monday-first, matching how Ajustes.jsx already displayed the read-only list.
 const ORDEN_DIAS = [1, 2, 3, 4, 5, 6, 0];
 const inputClass =
-  "h-10 w-full rounded-lg border border-line bg-white px-2.5 text-[13.5px] text-ink focus:border-sage-300 focus:outline-none";
+  "field field-sm";
 
 function franjasDeDia(disponibilidad, dow) {
   return disponibilidad
@@ -40,7 +40,7 @@ export default function HorarioEditor() {
   if (dias === null) {
     return (
       <Card className="p-4">
-        <p className="text-[13.5px] text-ink-faint">Cargando horario…</p>
+        <p className="text-[14px] text-ink-faint">Cargando horario…</p>
       </Card>
     );
   }
@@ -103,14 +103,14 @@ export default function HorarioEditor() {
         return (
           <Card key={d.dow} className="p-4">
             <div className="flex items-center justify-between">
-              <span className="text-[13.5px] font-medium text-ink">{DIAS_SEMANA[d.dow]}</span>
+              <span className="text-[14px] font-medium text-ink">{DIAS_SEMANA[d.dow]}</span>
               <Switch checked={abierto} onChange={(v) => toggleAbierto(d.dow, v)} label={`Abierto ${DIAS_SEMANA[d.dow]}`} />
             </div>
 
             {abierto && (
               <div className="mt-3 flex flex-col gap-2">
                 {d.franjas.map((f, i) => (
-                  <div key={i} className="flex items-center gap-2">
+                  <div key={i} className="flex items-center gap-1.5 sm:gap-2">
                     <input
                       type="time"
                       className={inputClass}
@@ -127,7 +127,7 @@ export default function HorarioEditor() {
                     <button
                       type="button"
                       onClick={() => setFranjaAEliminar({ dow: d.dow, index: i, horaInicio: f.horaInicio, horaFin: f.horaFin })}
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-faint hover:bg-canvas-sunken hover:text-rose-600"
+                      className="flex h-9 w-7 shrink-0 sm:w-9 items-center justify-center rounded-lg text-ink-faint hover:bg-canvas-sunken hover:text-rose-600"
                       aria-label="Quitar franja"
                     >
                       <Trash2 size={15} strokeWidth={1.8} />
@@ -137,7 +137,7 @@ export default function HorarioEditor() {
                 <button
                   type="button"
                   onClick={() => añadirFranja(d.dow)}
-                  className="flex items-center gap-1.5 self-start text-[12.5px] font-medium text-sage-700"
+                  className="flex items-center gap-1.5 self-start text-[14px] font-medium text-sage-700"
                 >
                   <Plus size={14} strokeWidth={2} /> Añadir franja
                 </button>
@@ -171,7 +171,7 @@ export default function HorarioEditor() {
           </div>
         }
       >
-        <p className="text-[13.5px] text-ink-muted">
+        <p className="text-[14px] text-ink-muted">
           Se quitará este horario de la franja. Recuerda pulsar "Guardar" para confirmar el cambio.
         </p>
       </Sheet>

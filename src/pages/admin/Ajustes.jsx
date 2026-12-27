@@ -12,7 +12,7 @@ import { useAuth } from "../../context/AuthContext.jsx";
 import { displayNameFromSession } from "../../utils/dateHelpers.js";
 
 function SectionTitle({ children }) {
-  return <p className="mb-2 px-1 text-[12.5px] font-medium uppercase tracking-eyebrow text-ink-faint">{children}</p>;
+  return <p className="mb-2 px-1 label">{children}</p>;
 }
 
 function Row({ icon: Icon, label, value, action, last }) {
@@ -23,7 +23,7 @@ function Row({ icon: Icon, label, value, action, last }) {
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-[14px] font-medium text-ink">{label}</p>
-        {value && <p className="truncate text-[12.5px] text-ink-muted">{value}</p>}
+        {value && <p className="truncate text-[14px] text-ink-muted">{value}</p>}
       </div>
       {action}
     </div>

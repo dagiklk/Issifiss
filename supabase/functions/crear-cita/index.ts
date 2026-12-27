@@ -28,9 +28,11 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { corsHeaders, enviarEmail, jsonResponse } from "../_shared/resend.ts";
+import { dentroDeLimites, emailValido, encajaEnFranja, escaparHtml, esUuid, ipDe, MAX_DIAS_ANTELACION, MENSAJE_LIMITE, nombreValido, telefonoValido } from "../_shared/seguridad.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+// Se mantiene el destinatario actual por si el secreto EMAIL_FISIO no está puesto.
 const EMAIL_FISIO = Deno.env.get("EMAIL_FISIO") ?? "rubio-n13@hotmail.com";
 // URL pública del frontend, para construir el enlace de cancelación que se envía al paciente.
 const SITE_URL = (Deno.env.get("SITE_URL") ?? "http://localhost:5173").replace(/\/$/, "");
@@ -91,13 +93,13 @@ async function notificarNuevaCita(datos: {
     subject: `Nueva solicitud de cita: ${datos.pacienteNombre} · ${fechaFmt}`,
     html: `
       <h2>Nueva solicitud de cita (pendiente de confirmar)</h2>
-      <p><strong>Servicio:</strong> ${datos.servicioNombre}</p>
+      <p><strong>Servicio:</strong> ${escaparHtml(datos.servicioNombre)}</p>
       <p><strong>Fecha:</strong> ${fechaFmt}</p>
       <p><strong>Hora:</strong> ${horaFmt}</p>
-      <p><strong>Paciente:</strong> ${datos.pacienteNombre}</p>
-      ${datos.pacienteTelefono ? `<p><strong>Teléfono:</strong> ${datos.pacienteTelefono}</p>` : ""}
-      ${datos.pacienteEmail ? `<p><strong>Email:</strong> ${datos.pacienteEmail}</p>` : ""}
-      ${datos.notas ? `<p><strong>Notas:</strong> ${datos.notas}</p>` : ""}
+      <p><strong>Paciente:</strong> ${escaparHtml(datos.pacienteNombre)}</p>
+      ${datos.pacienteTelefono ? `<p><strong>Teléfono:</strong> ${escaparHtml(datos.pacienteTelefono)}</p>` : ""}
+      ${datos.pacienteEmail ? `<p><strong>Email:</strong> ${escaparHtml(datos.pacienteEmail)}</p>` : ""}
+      ${datos.notas ? `<p><strong>Notas:</strong> ${escaparHtml(datos.notas)}</p>` : ""}
       <p>
         <a href="${enlaceConfirmar}" style="display:inline-block;background:#146A5D;color:#fff;
            text-decoration:none;font-weight:600;padding:10px 18px;border-radius:10px;">
@@ -129,8 +131,8 @@ async function notificarSolicitudPaciente(datos: {
     subject: `Hemos recibido tu solicitud de cita en issifiss · ${fechaFmt}`,
     html: `
       <h2>¡Solicitud recibida!</h2>
-      <p>Hola ${datos.pacienteNombre}, hemos registrado tu solicitud de cita:</p>
-      <p><strong>Servicio:</strong> ${datos.servicioNombre}</p>
+      <p>Hola ${escaparHtml(datos.pacienteNombre)}, hemos registrado tu solicitud de cita:</p>
+      <p><strong>Servicio:</strong> ${escaparHtml(datos.servicioNombre)}</p>
       <p><strong>Fecha:</strong> ${fechaFmt}</p>
       <p><strong>Hora:</strong> ${horaFmt}</p>
       <p>Tu fisio la revisará y te avisaremos por email en cuanto quede confirmada.</p>
@@ -138,18 +140,6 @@ async function notificarSolicitudPaciente(datos: {
       <p><a href="${enlaceCancelacion}">${enlaceCancelacion}</a></p>
     `,
   });
-}
-
-// Escapa un valor para usarlo dentro de un filtro .or()/.eq() de PostgREST
-// construido a mano. Los caracteres "," "." "(" ")" tienen significado
-// especial en la sintaxis de filtros de PostgREST (separan condiciones), así
-// que un email/teléfono con uno de esos caracteres podría, sin este escape,
-// inyectar condiciones adicionales en el filtro (p. ej. forzar que matchee
-// con cualquier fila en vez de solo con la que tiene ese email exacto).
-// PostgREST soporta values entrecomillados con comillas dobles para evitar
-// justo esto: https://postgrest.org/en/stable/references/api/tables_views.html#reserved-characters
-function valorFiltroSeguro(valor: string): string {
-  return `"${valor.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 }
 
 interface CrearCitaPayload {
@@ -178,11 +168,39 @@ serve(async (req: Request) => {
     const payload: CrearCitaPayload = await req.json();
 
     // ---- Validaciones básicas de entrada ----
-    if (!payload.servicio_id || !payload.fecha_hora_inicio || !payload.paciente?.nombre) {
+    if (!esUuid(payload?.servicio_id) || typeof payload.fecha_hora_inicio !== "string") {
       return jsonResponse({ error: "Faltan datos obligatorios" }, 400);
     }
-    if (!payload.consentimiento_rgpd) {
+    const nombre = nombreValido(payload.paciente?.nombre);
+    if (!nombre) {
+      return jsonResponse({ error: "Escribe tu nombre y apellidos, sin enlaces ni símbolos" }, 400);
+    }
+    const email = payload.paciente.email ? emailValido(payload.paciente.email) : null;
+    if (payload.paciente.email && !email) {
+      return jsonResponse({ error: "El email no parece correcto. Revísalo." }, 400);
+    }
+    const telefono = payload.paciente.telefono ? telefonoValido(payload.paciente.telefono) : null;
+    if (payload.paciente.telefono && !telefono) {
+      return jsonResponse({ error: "El teléfono no parece correcto. Revísalo." }, 400);
+    }
+    if (!email && !telefono) {
+      return jsonResponse({ error: "Indica un email o un teléfono de contacto" }, 400);
+    }
+    const notas = typeof payload.notas === "string" ? payload.notas.trim().slice(0, 1000) || null : null;
+    if (payload.consentimiento_rgpd !== true) {
       return jsonResponse({ error: "Debes aceptar el consentimiento de tratamiento de datos" }, 400);
+    }
+
+    // ---- Límite de intentos ----
+    // Sin esto, un script podía llenar la agenda entera o usar los avisos por
+    // email para bombardear a un tercero.
+    if (
+      !(await dentroDeLimites(supabaseAdmin, [
+        { tipo: "reservar-ip", valor: ipDe(req), max: 8, minutos: 60 },
+        { tipo: "reservar-contacto", valor: email ?? telefono!, max: 5, minutos: 24 * 60 },
+      ]))
+    ) {
+      return jsonResponse({ error: MENSAJE_LIMITE }, 429);
     }
 
     // ---- 1. Obtener el servicio para conocer su duración ----
@@ -207,10 +225,13 @@ serve(async (req: Request) => {
       return jsonResponse({ error: "No se puede reservar una fecha pasada" }, 400);
     }
 
+    if (inicio.getTime() > Date.now() + MAX_DIAS_ANTELACION * 86_400_000) {
+      return jsonResponse({ error: "Esa fecha está demasiado lejos" }, 400);
+    }
+
     // ---- 2. Comprobar que el horario cae dentro de la disponibilidad configurada ----
     const diaSemana = diaSemanaLocal(inicio); // 0=domingo ... 6=sábado, hora local de la clínica
     const horaInicioStr = horaLocal(inicio); // "HH:MM:SS"
-    const horaFinStr = horaLocal(fin);
 
     const { data: franjas, error: franjasError } = await supabaseAdmin
       .from("disponibilidad")
@@ -222,9 +243,7 @@ serve(async (req: Request) => {
       return jsonResponse({ error: "Error comprobando disponibilidad" }, 500);
     }
 
-    const dentroDeFranja = (franjas ?? []).some(
-      (f) => horaInicioStr >= f.hora_inicio && horaFinStr <= f.hora_fin
-    );
+    const dentroDeFranja = encajaEnFranja(horaInicioStr, servicio.duracion_minutos, franjas ?? []);
 
     if (!dentroDeFranja) {
       return jsonResponse({ error: "El horario elegido no está disponible" }, 409);
@@ -254,12 +273,18 @@ serve(async (req: Request) => {
     // un paciente duplicado cada vez que reserva.
     let usuarioAutenticadoId: string | null = null;
     let emailAutenticadoVerificado: string | null = null;
+    let emailCuenta: string | null = null;
     const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
     if (token) {
       const { data: userData, error: userError } = await supabaseAdmin.auth.getUser(token);
       if (!userError && userData?.user) {
         usuarioAutenticadoId = userData.user.id;
-        emailAutenticadoVerificado = userData.user.email ?? null;
+        emailCuenta = userData.user.email ?? null;
+        // Si la confirmación por email está desactivada en Supabase, el email
+        // sale "confirmado" sin haberse comprobado. confirmation_sent_at solo
+        // existe cuando se envió de verdad el correo.
+        const u = userData.user;
+        emailAutenticadoVerificado = u.email_confirmed_at && u.confirmation_sent_at ? (u.email ?? null) : null;
       }
     }
 
@@ -308,9 +333,9 @@ serve(async (req: Request) => {
           const { data: nuevoPaciente, error: pacienteError } = await supabaseAdmin
             .from("pacientes")
             .insert({
-              nombre: payload.paciente.nombre,
-              telefono: payload.paciente.telefono ?? null,
-              email: payload.paciente.email ?? null,
+              nombre,
+              telefono,
+              email: emailCuenta ?? email,
               user_id: usuarioAutenticadoId,
               consentimiento_rgpd: true,
               consentimiento_fecha: new Date().toISOString(),
@@ -330,18 +355,16 @@ serve(async (req: Request) => {
       // (user_id null). Sin este filtro, cualquiera podría escribir el
       // email/teléfono de un cliente YA REGISTRADO y crearle citas falsas
       // colgadas de su ficha real.
-      const { data: existente } = await supabaseAdmin
-        .from("pacientes")
-        .select("id")
-        .is("user_id", null)
-        .or(
-          [
-            payload.paciente.email ? `email.eq.${valorFiltroSeguro(payload.paciente.email)}` : null,
-            payload.paciente.telefono ? `telefono.eq.${valorFiltroSeguro(payload.paciente.telefono)}` : null,
-          ]
-            .filter(Boolean)
-            .join(",")
-        )
+      //
+      // El teléfono solo sirve para buscar cuando ninguno de los dos dejó
+      // email. Antes bastaba con que coincidiera: alguien podía reservar con
+      // el teléfono de otra persona y SU propio email, esperar a que la
+      // víctima reservara, y reclamar después la ficha común con su cuenta.
+      const busqueda = supabaseAdmin.from("pacientes").select("id").is("user_id", null);
+      const { data: existente } = await (email
+        ? busqueda.eq("email", email)
+        : busqueda.is("email", null).eq("telefono", telefono!)
+      )
         .limit(1)
         .maybeSingle();
 
@@ -351,9 +374,9 @@ serve(async (req: Request) => {
         const { data: nuevoPaciente, error: pacienteError } = await supabaseAdmin
           .from("pacientes")
           .insert({
-            nombre: payload.paciente.nombre,
-            telefono: payload.paciente.telefono ?? null,
-            email: payload.paciente.email ?? null,
+            nombre,
+            telefono,
+            email,
             consentimiento_rgpd: true,
             consentimiento_fecha: new Date().toISOString(),
           })
@@ -379,7 +402,7 @@ serve(async (req: Request) => {
         fecha_hora_fin: fin.toISOString(),
         estado: "pendiente",
         precio: servicio.precio,
-        notas: payload.notas ?? null,
+        notas,
       })
       .select("id, token_cancelacion, token_confirmacion, fecha_hora_inicio, fecha_hora_fin, estado")
       .single();
@@ -399,17 +422,17 @@ serve(async (req: Request) => {
     await Promise.all([
       notificarNuevaCita({
         servicioNombre,
-        pacienteNombre: payload.paciente.nombre,
-        pacienteTelefono: payload.paciente.telefono,
-        pacienteEmail: payload.paciente.email,
+        pacienteNombre: nombre,
+        pacienteTelefono: telefono,
+        pacienteEmail: email,
         inicio,
-        notas: payload.notas,
+        notas,
         tokenConfirmacion: cita.token_confirmacion,
       }),
-      payload.paciente.email
+      email
         ? notificarSolicitudPaciente({
-            pacienteEmail: payload.paciente.email,
-            pacienteNombre: payload.paciente.nombre,
+            pacienteEmail: email,
+            pacienteNombre: nombre,
             servicioNombre,
             inicio,
             tokenCancelacion: cita.token_cancelacion,

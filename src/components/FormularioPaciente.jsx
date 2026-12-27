@@ -2,7 +2,7 @@ import { useState } from "react";
 import Button from "./admin/ui/Button.jsx";
 
 const inputClass =
-  "h-11 w-full rounded-xl border border-line bg-white px-3.5 text-[14px] text-ink placeholder:text-ink-faint focus:border-sage-300 focus:outline-none";
+  "field";
 
 export default function FormularioPaciente({ datos, onChange, onSubmit, enviando, pedirPassword }) {
   const [errores, setErrores] = useState({});
@@ -21,8 +21,8 @@ export default function FormularioPaciente({ datos, onChange, onSubmit, enviando
     // encontrado probando el flujo como cliente.
     if (pedirPassword && datos.password) {
       if (!datos.email?.trim()) nuevosErrores.email = "El email es obligatorio para crear tu cuenta";
-      if (datos.password.length < 6) {
-        nuevosErrores.password = "La contraseña debe tener al menos 6 caracteres";
+      if (datos.password.length < 8) {
+        nuevosErrores.password = "La contraseña debe tener al menos 8 caracteres";
       }
     }
     if (!datos.consentimientoRGPD) {
@@ -40,7 +40,7 @@ export default function FormularioPaciente({ datos, onChange, onSubmit, enviando
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div>
-        <label className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">Nombre completo</label>
+        <label className="label mb-1.5 block">Nombre completo</label>
         <input
           className={inputClass}
           type="text"
@@ -48,12 +48,12 @@ export default function FormularioPaciente({ datos, onChange, onSubmit, enviando
           value={datos.nombre || ""}
           onChange={(e) => onChange({ ...datos, nombre: e.target.value })}
         />
-        {errores.nombre && <p className="mt-1.5 text-[12.5px] text-rose-600">{errores.nombre}</p>}
+        {errores.nombre && <p className="mt-1.5 text-[14px] text-rose-600">{errores.nombre}</p>}
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
-          <label className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">Email</label>
+          <label className="label mb-1.5 block">Email</label>
           <input
             className={inputClass}
             type="email"
@@ -61,10 +61,10 @@ export default function FormularioPaciente({ datos, onChange, onSubmit, enviando
             value={datos.email || ""}
             onChange={(e) => onChange({ ...datos, email: e.target.value })}
           />
-          {errores.email && <p className="mt-1.5 text-[12.5px] text-rose-600">{errores.email}</p>}
+          {errores.email && <p className="mt-1.5 text-[14px] text-rose-600">{errores.email}</p>}
         </div>
         <div>
-          <label className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">Teléfono</label>
+          <label className="label mb-1.5 block">Teléfono</label>
           <input
             className={inputClass}
             type="tel"
@@ -74,27 +74,27 @@ export default function FormularioPaciente({ datos, onChange, onSubmit, enviando
           />
         </div>
       </div>
-      {errores.contacto && <p className="text-[12.5px] text-rose-600">{errores.contacto}</p>}
+      {errores.contacto && <p className="text-[14px] text-rose-600">{errores.contacto}</p>}
 
       {pedirPassword && (
         <div>
-          <label className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">Crea una contraseña</label>
+          <label className="label mb-1.5 block">Crea una contraseña</label>
           <input
             className={inputClass}
             type="password"
-            placeholder="Mínimo 6 caracteres"
+            placeholder="Mínimo 8 caracteres"
             value={datos.password || ""}
             onChange={(e) => onChange({ ...datos, password: e.target.value })}
           />
-          <p className="mt-1.5 text-[12.5px] text-ink-faint">
+          <p className="mt-1.5 text-[14px] text-ink-faint">
             Así te creamos una cuenta y no tendrás que rellenar tus datos la próxima vez.
           </p>
-          {errores.password && <p className="mt-1.5 text-[12.5px] text-rose-600">{errores.password}</p>}
+          {errores.password && <p className="mt-1.5 text-[14px] text-rose-600">{errores.password}</p>}
         </div>
       )}
 
       <div>
-        <label className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">Motivo de consulta (opcional)</label>
+        <label className="label mb-1.5 block">Motivo de consulta (opcional)</label>
         <textarea
           className={`${inputClass} h-auto resize-none py-2.5`}
           rows={3}
@@ -124,7 +124,7 @@ export default function FormularioPaciente({ datos, onChange, onSubmit, enviando
             .
           </span>
         </label>
-        {errores.consentimiento && <p className="mt-1.5 text-[12.5px] text-rose-600">{errores.consentimiento}</p>}
+        {errores.consentimiento && <p className="mt-1.5 text-[14px] text-rose-600">{errores.consentimiento}</p>}
       </div>
 
       <Button type="submit" variant="accent" block disabled={enviando}>

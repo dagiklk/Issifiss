@@ -8,7 +8,7 @@ import Sheet from "../ui/Sheet.jsx";
 import { supabase } from "../../../lib/supabaseClient.js";
 
 const inputClass =
-  "h-10 w-full rounded-lg border border-line bg-white px-2.5 text-[13.5px] text-ink focus:border-sage-300 focus:outline-none";
+  "field field-sm";
 
 function servicioVacio() {
   return { id: null, nombre: "", duracion_minutos: 30, precio: "", descripcion: "", activo: true };
@@ -142,7 +142,7 @@ export default function ServiciosEditor() {
   if (servicios === null) {
     return (
       <Card className="p-4">
-        <p className="text-[13.5px] text-ink-faint">Cargando servicios…</p>
+        <p className="text-[14px] text-ink-faint">Cargando servicios…</p>
       </Card>
     );
   }
@@ -165,7 +165,7 @@ export default function ServiciosEditor() {
           <div className="mt-2 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Switch checked={s.activo} onChange={(v) => actualizarCampo(s.id, "activo", v)} label={`Activo ${s.nombre}`} />
-              <span className="text-[12.5px] text-ink-muted">{s.activo ? "Activo" : "Inactivo"}</span>
+              <span className="text-[14px] text-ink-muted">{s.activo ? "Activo" : "Inactivo"}</span>
             </div>
             <button
               type="button"
@@ -179,7 +179,7 @@ export default function ServiciosEditor() {
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2.5">
             <div>
-              <label className="mb-1 block text-[11.5px] text-ink-faint">Duración (min)</label>
+              <label className="label mb-1 block">Duración (min)</label>
               <input
                 className={inputClass}
                 type="number"
@@ -189,7 +189,7 @@ export default function ServiciosEditor() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-[11.5px] text-ink-faint">Precio (€)</label>
+              <label className="label mb-1 block">Precio (€)</label>
               <input
                 className={inputClass}
                 type="number"
@@ -201,7 +201,7 @@ export default function ServiciosEditor() {
             </div>
           </div>
           <div className="mt-2.5">
-            <label className="mb-1 block text-[11.5px] text-ink-faint">Descripción</label>
+            <label className="label mb-1 block">Descripción</label>
             <textarea
               className={`${inputClass} h-auto py-2`}
               rows={4}
@@ -236,7 +236,7 @@ export default function ServiciosEditor() {
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2.5">
             <div>
-              <label className="mb-1 block text-[11.5px] text-ink-faint">Duración (min)</label>
+              <label className="label mb-1 block">Duración (min)</label>
               <input
                 className={inputClass}
                 type="number"
@@ -246,7 +246,7 @@ export default function ServiciosEditor() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-[11.5px] text-ink-faint">Precio (€)</label>
+              <label className="label mb-1 block">Precio (€)</label>
               <input
                 className={inputClass}
                 type="number"
@@ -258,7 +258,7 @@ export default function ServiciosEditor() {
             </div>
           </div>
           <div className="mt-2.5">
-            <label className="mb-1 block text-[11.5px] text-ink-faint">Descripción</label>
+            <label className="label mb-1 block">Descripción</label>
             <textarea
               className={`${inputClass} h-auto py-2`}
               rows={4}
@@ -281,7 +281,7 @@ export default function ServiciosEditor() {
       <button
         type="button"
         onClick={() => setNuevos((prev) => [...prev, servicioVacio()])}
-        className="flex items-center justify-center gap-1.5 rounded-2xl border border-dashed border-line-strong py-3 text-[13px] font-medium text-sage-700 transition-colors hover:bg-sage-50/50"
+        className="flex items-center justify-center gap-1.5 rounded-2xl border border-dashed border-sage-500/50 py-3 text-[13px] font-medium text-sage-700 transition-colors hover:bg-sage-50/50"
       >
         <Plus size={15} strokeWidth={2} /> Añadir servicio
       </button>
@@ -302,7 +302,7 @@ export default function ServiciosEditor() {
           </div>
         }
       >
-        <p className="text-[13.5px] text-ink-muted">Esta acción no se puede deshacer.</p>
+        <p className="text-[14px] text-ink-muted">Esta acción no se puede deshacer.</p>
       </Sheet>
     </div>
   );

@@ -26,9 +26,11 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { corsHeaders, enviarEmail, jsonResponse } from "../_shared/resend.ts";
+import { dentroDeLimites, escaparHtml, esUuid, ipDe, MENSAJE_LIMITE } from "../_shared/seguridad.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+// Se mantiene el destinatario actual por si el secreto EMAIL_FISIO no está puesto.
 const EMAIL_FISIO = Deno.env.get("EMAIL_FISIO") ?? "rubio-n13@hotmail.com";
 const TZ = "Europe/Madrid";
 
@@ -74,7 +76,7 @@ async function notificarCancelacion(cita: CitaPublica) {
     subject: `Cita cancelada · ${fechaFmt}`,
     html: `
       <h2>Un paciente ha cancelado su cita</h2>
-      <p><strong>Servicio:</strong> ${cita.servicios?.nombre ?? "—"}</p>
+      <p><strong>Servicio:</strong> ${escaparHtml(cita.servicios?.nombre ?? "—")}</p>
       <p><strong>Fecha:</strong> ${fechaFmt}</p>
       <p><strong>Hora:</strong> ${horaFmt}</p>
       <p>El hueco ha quedado libre en la agenda de issifiss.</p>
@@ -90,10 +92,14 @@ serve(async (req: Request) => {
   const url = new URL(req.url);
 
   try {
+    if (!(await dentroDeLimites(supabaseAdmin, [{ tipo: "cancelar-cita-ip", valor: ipDe(req), max: 40, minutos: 60 }]))) {
+      return jsonResponse({ error: MENSAJE_LIMITE }, 429);
+    }
+
     if (req.method === "GET") {
       const token = url.searchParams.get("token");
-      if (!token) {
-        return jsonResponse({ error: "Falta el token de la cita" }, 400);
+      if (!esUuid(token)) {
+        return jsonResponse({ error: "El enlace no es válido" }, 400);
       }
 
       const { data: cita, error } = await buscarCitaPorToken(token);
@@ -106,9 +112,9 @@ serve(async (req: Request) => {
 
     if (req.method === "POST") {
       const body = await req.json().catch(() => ({}));
-      const token: string | undefined = body.token;
-      if (!token) {
-        return jsonResponse({ error: "Falta el token de la cita" }, 400);
+      const token: unknown = body.token;
+      if (!esUuid(token)) {
+        return jsonResponse({ error: "El enlace no es válido" }, 400);
       }
 
       const { data: cita, error: buscarError } = await buscarCitaPorToken(token);
@@ -118,11 +124,17 @@ serve(async (req: Request) => {
       if (cita.estado === "cancelada") {
         return jsonResponse({ cita }, 200);
       }
+      // Una sesión ya pasada o completada forma parte del historial (y de los
+      // ingresos): el enlace del paciente no puede alterarla.
+      if (!["pendiente", "confirmada"].includes(cita.estado) || new Date(cita.fecha_hora_inicio).getTime() < Date.now()) {
+        return jsonResponse({ error: "Esta cita ya no se puede cancelar" }, 409);
+      }
 
       const { data: citaActualizada, error: updateError } = await supabaseAdmin
         .from("citas")
         .update({ estado: "cancelada" })
         .eq("token_cancelacion", token)
+        .in("estado", ["pendiente", "confirmada"])
         .select("id, fecha_hora_inicio, fecha_hora_fin, estado, servicio_id, servicios(nombre, duracion_minutos)")
         .single<CitaPublica>();
 

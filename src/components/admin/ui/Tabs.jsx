@@ -10,7 +10,7 @@ export default function Tabs({ items, value, onChange, className }) {
     <div
       role="tablist"
       className={clsx(
-        "inline-flex items-center gap-1 rounded-full bg-canvas-sunken p-1 text-[13px] font-medium",
+        "inline-flex items-center gap-1 rounded-full bg-ink/[0.07] p-1 text-[14px] font-medium",
         className
       )}
     >
@@ -23,7 +23,7 @@ export default function Tabs({ items, value, onChange, className }) {
             aria-selected={active}
             onClick={() => onChange(item.value)}
             className={clsx(
-              "relative z-0 rounded-full px-3.5 py-1.5 transition-colors duration-150",
+              "relative z-0 rounded-full px-4 py-2 transition-colors duration-150",
               active ? "text-ink" : "text-ink-muted hover:text-ink-soft"
             )}
           >

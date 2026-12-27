@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { CheckCircle2 } from "lucide-react";
+import { CheckAnimado } from "../../components/fx/Motion.jsx";
 import Navbar from "../../components/Navbar.jsx";
 import Footer from "../../components/Footer.jsx";
 import Card from "../../components/admin/ui/Card.jsx";
@@ -9,7 +9,7 @@ import { useAuth } from "../../context/AuthContext.jsx";
 import { obtenerPacientePropio } from "../../lib/clientePaciente.js";
 
 const inputClass =
-  "h-11 w-full rounded-xl border border-line bg-white px-3.5 text-[14px] text-ink placeholder:text-ink-faint focus:border-sage-300 focus:outline-none";
+  "field";
 
 // DNI (8 dígitos + letra) o NIE (X/Y/Z + 7 dígitos + letra). No se comprueba
 // la letra de control: basta con el formato para evitar que se cuele un
@@ -36,7 +36,7 @@ export default function ClienteRegistro() {
     if (!datos.email.trim()) nuevos.email = "Introduce tu email";
     if (!datos.dni.trim()) nuevos.dni = "Introduce tu DNI/NIF";
     else if (!DNI_REGEX.test(datos.dni.trim())) nuevos.dni = "El DNI/NIF no tiene un formato válido";
-    if (!datos.password || datos.password.length < 6) nuevos.password = "La contraseña debe tener al menos 6 caracteres";
+    if (!datos.password || datos.password.length < 8) nuevos.password = "La contraseña debe tener al menos 8 caracteres";
     else if (datos.password !== datos.confirmarPassword) nuevos.confirmarPassword = "Las contraseñas no coinciden";
     if (!consentimiento) nuevos.consentimiento = "Debes aceptar el tratamiento de tus datos para continuar";
     setErrores(nuevos);
@@ -75,14 +75,12 @@ export default function ClienteRegistro() {
 
   if (confirmacionPendiente) {
     return (
-      <div className="site-app min-h-dvh bg-canvas">
+      <div className="site-app min-h-dvh page-in">
         <Navbar />
-        <div className="mx-auto flex max-w-sm flex-col px-4 py-10 lg:py-16">
-          <Card className="p-6 text-center lg:p-8">
-            <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-sage-50 text-sage-600">
-              <CheckCircle2 size={28} strokeWidth={2} />
-            </span>
-            <h1 className="mt-5 font-display text-[19px] font-semibold tracking-display text-ink">Revisa tu email</h1>
+        <div className="mx-auto flex max-w-md flex-col px-3 py-10 lg:py-16">
+          <Card className="rounded-4xl p-7 text-center lg:p-9">
+            <CheckAnimado />
+            <h1 className="mt-5 font-display text-[26px] font-semibold tracking-display text-ink">Revisa tu email</h1>
             <p className="mt-1.5 text-[14px] text-ink-muted">
               Te hemos enviado un enlace para confirmar tu cuenta. Después podrás iniciar sesión.
             </p>
@@ -94,18 +92,18 @@ export default function ClienteRegistro() {
   }
 
   return (
-    <div className="site-app min-h-dvh bg-canvas">
+    <div className="site-app min-h-dvh page-in">
       <Navbar />
-      <div className="mx-auto flex max-w-sm flex-col px-4 py-10 lg:py-16">
-        <Card className="p-6 lg:p-8">
-          <h1 className="font-display text-[19px] font-semibold tracking-display text-ink">Crear cuenta</h1>
-          <p className="mb-6 mt-1 text-[13.5px] text-ink-muted">
+      <div className="mx-auto flex max-w-md flex-col px-3 py-10 lg:py-16">
+        <Card className="rounded-4xl p-7 lg:p-9">
+          <h1 className="font-display text-[26px] font-semibold tracking-display text-ink">Crear cuenta</h1>
+          <p className="mb-6 mt-1 text-[14px] text-ink-muted">
             Guarda tus datos para reservar más rápido la próxima vez.
           </p>
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div>
-              <label className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">Nombre completo</label>
+              <label className="label mb-1.5 block">Nombre completo</label>
               <input
                 className={inputClass}
                 type="text"
@@ -114,10 +112,10 @@ export default function ClienteRegistro() {
                 placeholder="Tu nombre y apellidos"
                 autoFocus
               />
-              {errores.nombre && <p className="mt-1.5 text-[12.5px] text-rose-600">{errores.nombre}</p>}
+              {errores.nombre && <p className="mt-1.5 text-[14px] text-rose-600">{errores.nombre}</p>}
             </div>
             <div>
-              <label className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">Email</label>
+              <label className="label mb-1.5 block">Email</label>
               <input
                 className={inputClass}
                 type="email"
@@ -125,10 +123,10 @@ export default function ClienteRegistro() {
                 onChange={(e) => actualizar("email", e.target.value)}
                 placeholder="tucorreo@ejemplo.com"
               />
-              {errores.email && <p className="mt-1.5 text-[12.5px] text-rose-600">{errores.email}</p>}
+              {errores.email && <p className="mt-1.5 text-[14px] text-rose-600">{errores.email}</p>}
             </div>
             <div>
-              <label className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">Teléfono (opcional)</label>
+              <label className="label mb-1.5 block">Teléfono (opcional)</label>
               <input
                 className={inputClass}
                 type="tel"
@@ -138,7 +136,7 @@ export default function ClienteRegistro() {
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">DNI/NIF</label>
+              <label className="label mb-1.5 block">DNI/NIF</label>
               <input
                 className={inputClass}
                 type="text"
@@ -146,22 +144,22 @@ export default function ClienteRegistro() {
                 onChange={(e) => actualizar("dni", e.target.value.toUpperCase())}
                 placeholder="12345678A"
               />
-              <p className="mt-1.5 text-[12px] text-ink-faint">Lo necesitamos para poder emitirte factura de tus sesiones.</p>
-              {errores.dni && <p className="mt-1.5 text-[12.5px] text-rose-600">{errores.dni}</p>}
+              <p className="mt-1.5 text-[13px] text-ink-faint">Lo necesitamos para poder emitirte factura de tus sesiones.</p>
+              {errores.dni && <p className="mt-1.5 text-[14px] text-rose-600">{errores.dni}</p>}
             </div>
             <div>
-              <label className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">Contraseña</label>
+              <label className="label mb-1.5 block">Contraseña</label>
               <input
                 className={inputClass}
                 type="password"
                 value={datos.password}
                 onChange={(e) => actualizar("password", e.target.value)}
-                placeholder="Mínimo 6 caracteres"
+                placeholder="Mínimo 8 caracteres"
               />
-              {errores.password && <p className="mt-1.5 text-[12.5px] text-rose-600">{errores.password}</p>}
+              {errores.password && <p className="mt-1.5 text-[14px] text-rose-600">{errores.password}</p>}
             </div>
             <div>
-              <label className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">Confirmar contraseña</label>
+              <label className="label mb-1.5 block">Confirmar contraseña</label>
               <input
                 className={inputClass}
                 type="password"
@@ -169,7 +167,7 @@ export default function ClienteRegistro() {
                 onChange={(e) => actualizar("confirmarPassword", e.target.value)}
                 placeholder="Repite la contraseña"
               />
-              {errores.confirmarPassword && <p className="mt-1.5 text-[12.5px] text-rose-600">{errores.confirmarPassword}</p>}
+              {errores.confirmarPassword && <p className="mt-1.5 text-[14px] text-rose-600">{errores.confirmarPassword}</p>}
             </div>
 
             <div>
@@ -192,10 +190,10 @@ export default function ClienteRegistro() {
                   .
                 </span>
               </label>
-              {errores.consentimiento && <p className="mt-1.5 text-[12.5px] text-rose-600">{errores.consentimiento}</p>}
+              {errores.consentimiento && <p className="mt-1.5 text-[14px] text-rose-600">{errores.consentimiento}</p>}
             </div>
 
-            {errores.general && <p className="text-[12.5px] text-rose-600">{errores.general}</p>}
+            {errores.general && <p className="text-[14px] text-rose-600">{errores.general}</p>}
 
             <Button type="submit" variant="accent" block disabled={cargando} className="mt-1">
               {cargando ? "Creando cuenta…" : "Crear cuenta"}

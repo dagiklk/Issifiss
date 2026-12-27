@@ -4,9 +4,9 @@ export default function Card({ as: Component = "div", className, interactive, ch
   return (
     <Component
       className={clsx(
-        "bg-white rounded-2xl border border-line shadow-softer",
+        "glass-soft rounded-3xl",
         interactive &&
-          "transition-[transform,box-shadow] duration-150 ease-out active:scale-[0.985] hover:shadow-soft cursor-pointer",
+          "glass-press cursor-pointer",
         className
       )}
       {...props}

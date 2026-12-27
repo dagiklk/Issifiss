@@ -17,7 +17,7 @@ import { formatDateWithYear } from "../../utils/dateHelpers.js";
 function InfoRow({ icon: Icon, value }) {
   if (!value) return null;
   return (
-    <div className="flex items-center gap-2.5 text-[13.5px] text-ink-soft">
+    <div className="flex items-center gap-2.5 text-[14px] text-ink-soft">
       <Icon size={15} strokeWidth={1.8} className="shrink-0 text-ink-faint" />
       <span className="truncate">{value}</span>
     </div>
@@ -46,7 +46,7 @@ export default function PacienteDetalle() {
       <div className="mx-auto max-w-5xl">
         <PageHeader title="Paciente" back={-1} />
         {loading ? (
-          <p className="px-4 py-8 text-center text-[13.5px] text-ink-faint lg:px-8">Cargando paciente…</p>
+          <p className="px-4 py-8 text-center text-[14px] text-ink-faint lg:px-8">Cargando paciente…</p>
         ) : (
           <EmptyState icon={UserX} title="Paciente no encontrado" description="Puede que el enlace ya no sea válido." />
         )}
@@ -109,21 +109,21 @@ export default function PacienteDetalle() {
 
       {proxima && (
         <div className="mt-5 px-4 lg:px-8">
-          <p className="mb-2 text-[12.5px] font-medium uppercase tracking-eyebrow text-ink-faint">Próxima cita</p>
+          <p className="mb-2 label">Próxima cita</p>
           <AppointmentCard cita={proxima} onClick={() => setOpenCita(proxima)} />
         </div>
       )}
 
       <div className="mt-5 px-4 lg:px-8">
         <div className="mb-2 flex items-center justify-between">
-          <p className="text-[12.5px] font-medium uppercase tracking-eyebrow text-ink-faint">Notas clínicas</p>
+          <p className="label">Notas clínicas</p>
           {!editNotas && (
             <button
               onClick={() => {
                 setNotas(paciente.notasGenerales || "");
                 setEditNotas(true);
               }}
-              className="flex items-center gap-1 text-[12.5px] font-medium text-sage-600"
+              className="flex items-center gap-1 text-[14px] font-medium text-sage-700"
             >
               <Pencil size={13} strokeWidth={2} />
               Editar
@@ -138,7 +138,7 @@ export default function PacienteDetalle() {
               rows={4}
               autoFocus
               placeholder="Notas generales del paciente…"
-              className="w-full resize-none rounded-xl border border-line bg-canvas-sunken/60 p-3 text-[13.5px] text-ink placeholder:text-ink-faint focus:border-sage-300 focus:bg-white"
+              className="field h-auto resize-none py-3"
             />
             <div className="mt-2.5 flex gap-2">
               <Button variant="accent" size="sm" disabled={savingNotas} onClick={guardarNotas}>
@@ -151,7 +151,7 @@ export default function PacienteDetalle() {
           </Card>
         ) : (
           <Card className="p-3.5">
-            <p className="whitespace-pre-wrap text-[13.5px] leading-relaxed text-ink-soft">
+            <p className="whitespace-pre-wrap text-[14px] leading-relaxed text-ink-soft">
               {paciente.notasGenerales || "Sin notas todavía."}
             </p>
           </Card>
@@ -159,7 +159,7 @@ export default function PacienteDetalle() {
       </div>
 
       <div className="mt-5 px-4 lg:px-8">
-        <p className="mb-2 text-[12.5px] font-medium uppercase tracking-eyebrow text-ink-faint">
+        <p className="mb-2 label">
           Historial de citas ({historial.length})
         </p>
         {historial.length === 0 ? (

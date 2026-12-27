@@ -7,7 +7,7 @@ import Button from "../../components/admin/ui/Button.jsx";
 import logo from "../../assets/logo.png";
 
 const inputClass =
-  "h-11 w-full rounded-xl border border-line bg-white px-3.5 text-[14px] text-ink placeholder:text-ink-faint focus:border-sage-300 focus:outline-none";
+  "field";
 
 export default function Login() {
   const { login, logout, session, isAdmin, loading } = useAuth();
@@ -66,7 +66,7 @@ export default function Login() {
 
   return (
     <div className="site-app flex min-h-dvh flex-col items-center justify-center bg-canvas px-4 py-10">
-      <div className="w-full max-w-sm">
+      <div className="w-full max-w-md">
         {/* Esta pantalla no lleva Navbar (es aparte, para el equipo): sin
             esto no había ningún enlace de vuelta a la web — quien aterrizara
             aquí no podía ir a ningún sitio sin escribir otra URL a mano. */}
@@ -77,18 +77,18 @@ export default function Login() {
           <ArrowLeft size={15} strokeWidth={2} />
           Volver a la web
         </Link>
-        <Card className="p-6 lg:p-8">
+        <Card className="rounded-4xl p-7 lg:p-9">
           <div className="flex items-center gap-2.5">
-            <img src={logo} alt="issifiss" className="h-9 w-9 object-contain" />
-            <h1 className="font-display text-[19px] font-semibold tracking-display text-ink">
-              issi<span className="text-sage-600">fiss</span>
+            <img src={logo} alt="issifiss" className="h-14 w-14 object-contain" />
+            <h1 className="font-display text-[26px] font-semibold tracking-display text-ink">
+              issi<span className="text-sage-700">fiss</span>
             </h1>
           </div>
-          <p className="mb-6 mt-3 text-[13.5px] text-ink-muted">Acceso para el equipo</p>
+          <p className="mb-6 mt-3 text-[14px] text-ink-muted">Panel de gestión de la clínica</p>
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div>
-              <label className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">Email</label>
+              <label className="label mb-1.5 block">Email</label>
               <input
                 className={inputClass}
                 type="email"
@@ -99,7 +99,7 @@ export default function Login() {
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">Contraseña</label>
+              <label className="label mb-1.5 block">Contraseña</label>
               <input
                 className={inputClass}
                 type="password"
@@ -108,7 +108,7 @@ export default function Login() {
                 placeholder="••••••••"
               />
             </div>
-            {error && <p className="text-[12.5px] text-rose-600">{error}</p>}
+            {error && <p className="text-[14px] text-rose-600">{error}</p>}
             <Button type="submit" variant="accent" block disabled={cargando} className="mt-1">
               {cargando ? "Entrando…" : "Entrar"}
             </Button>

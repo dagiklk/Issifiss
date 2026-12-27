@@ -15,25 +15,25 @@ const PRIMARY = [
 
 function NavItem({ to, label, icon: Icon, end, onNavigate }) {
   return (
-    <NavLink to={to} end={end} onClick={onNavigate} className="relative flex flex-1 flex-col items-center gap-1 py-1.5">
+    <NavLink to={to} end={end} onClick={onNavigate} className="relative flex flex-1 flex-col items-center gap-0.5 py-1.5">
       {({ isActive }) => (
         <>
           {isActive && (
             <motion.span
               layoutId={NAV_ID}
-              className="absolute -top-1 h-1 w-5 rounded-full bg-sage-600"
+              className="absolute inset-0 rounded-[24px] bg-white/90 shadow-softer"
               transition={{ type: "spring", duration: 0.4, bounce: 0.2 }}
             />
           )}
           <span
             className={clsx(
-              "flex h-7 w-7 items-center justify-center transition-transform duration-150 active:scale-90",
-              isActive ? "text-ink" : "text-ink-faint"
+              "relative flex h-7 w-7 items-center justify-center transition-transform duration-150 active:scale-90",
+              isActive ? "text-sage-700" : "text-ink-muted"
             )}
           >
             <Icon size={22} strokeWidth={isActive ? 2.1 : 1.8} />
           </span>
-          <span className={clsx("text-[10.5px] font-medium", isActive ? "text-ink" : "text-ink-faint")}>{label}</span>
+          <span className={clsx("relative text-[11px] font-semibold", isActive ? "text-sage-700" : "text-ink-muted")}>{label}</span>
         </>
       )}
     </NavLink>
@@ -47,32 +47,32 @@ export default function BottomNav() {
 
   return (
     <>
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/85 backdrop-blur-xl backdrop-saturate-150 lg:hidden">
-        <div className="mx-auto flex max-w-md items-stretch px-2 pb-[max(0.4rem,env(safe-area-inset-bottom))] pt-1.5">
+      <nav className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto max-w-md lg:hidden">
+        <div className="glass flex items-stretch rounded-[30px] p-1.5">
           {PRIMARY.map((item) => (
             <NavItem key={item.to} {...item} />
           ))}
           <button
             onClick={() => setMoreOpen(true)}
-            className="relative flex flex-1 flex-col items-center gap-1 py-1.5 text-ink-faint transition-transform duration-150 active:scale-90"
+            className="relative flex flex-1 flex-col items-center gap-0.5 py-1.5 text-ink-muted transition-transform duration-150 active:scale-90"
           >
             <span className="flex h-7 w-7 items-center justify-center">
               <MoreHorizontal size={22} strokeWidth={1.8} />
             </span>
-            <span className="text-[10.5px] font-medium">Más</span>
+            <span className="text-[11px] font-semibold">Más</span>
           </button>
         </div>
       </nav>
 
       {moreOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-ink/35 backdrop-blur-[2px]" onClick={() => setMoreOpen(false)} />
+          <div className="absolute inset-0 bg-ink/30 backdrop-blur-md" onClick={() => setMoreOpen(false)} />
           <motion.div
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={{ type: "spring", duration: 0.45, bounce: 0.05 }}
-            className="absolute bottom-0 left-0 right-0 rounded-t-3xl bg-white pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-sheet"
+            className="absolute bottom-0 left-0 right-0 rounded-t-4xl border-t border-white bg-canvas/95 backdrop-blur-2xl pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-sheet"
           >
             <div className="flex items-center justify-between px-5 pt-4">
               <span className="text-[16px] font-semibold tracking-display">Más</span>

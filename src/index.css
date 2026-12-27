@@ -1,585 +1,191 @@
-:root {
-  --bg-0: #05070d;
-  --bg-1: #0c1220;
-  --bg-2: #121a2c;
-  --accent: #2f7bf6;
-  --accent-2: #5ec8ff;
-  --accent-dark: #1c4fc4;
-  --accent-gradient: linear-gradient(135deg, var(--accent), var(--accent-2));
-  --text-1: #f3f6fb;
-  --text-2: #93a0b8;
-  --text-3: #59647d;
-  --border: #1b2436;
-  --success: #34d399;
-  --warning: #e9c46a;
-  --danger: #e46b6b;
-}
-
-body {
-  background: radial-gradient(1100px 520px at 88% -8%, rgba(47, 123, 246, 0.18), transparent 60%),
-    radial-gradient(900px 480px at -8% 8%, rgba(94, 200, 255, 0.08), transparent 60%), var(--bg-0);
-  background-attachment: fixed;
-  color: var(--text-1);
-  font-family: "Inter", sans-serif;
-  min-height: 100vh;
-}
-
-h1,
-h2,
-h3,
-.section-title,
-.navbar-brand {
-  font-family: "Sora", "Inter", sans-serif;
-}
-
-a {
-  color: inherit;
-}
-
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-::-webkit-scrollbar-track {
-  background: var(--bg-0);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--border);
-  border-radius: 8px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--accent-dark);
-}
-
-.text-gradient {
-  background: var(--accent-gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* ---------- Navbar ---------- */
-.navbar-issi {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  background: rgba(12, 18, 32, 0.75);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--border);
-}
-.navbar-issi .navbar-brand {
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  color: var(--text-1) !important;
-}
-.navbar-issi .navbar-brand span {
-  background: var(--accent-gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.navbar-issi .nav-link {
-  color: var(--text-2) !important;
-}
-.navbar-issi .nav-link:hover {
-  color: var(--text-1) !important;
-}
-
-/* ---------- Botones ---------- */
-.btn-accent {
-  background: var(--accent-gradient);
-  color: #fff;
-  border: none;
-  font-weight: 600;
-  border-radius: 12px;
-  padding: 0.6rem 1.4rem;
-  box-shadow: 0 10px 24px -10px rgba(47, 123, 246, 0.7);
-  transition: filter 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
-}
-.btn-accent:hover {
-  filter: brightness(1.1);
-  color: #fff;
-  transform: translateY(-1px);
-  box-shadow: 0 14px 30px -10px rgba(47, 123, 246, 0.8);
-}
-.btn-accent:disabled {
-  opacity: 0.5;
-  transform: none;
-}
-.btn-outline-issi {
-  border: 1px solid var(--border);
-  color: var(--text-2);
-  border-radius: 12px;
-  background: transparent;
-  transition: border-color 0.15s ease, color 0.15s ease;
-}
-.btn-outline-issi:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-/* ---------- Tarjetas ---------- */
-.card-issi {
-  background: var(--bg-1);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-}
-
-.hero h1 {
-  font-family: "Sora", "Inter", sans-serif;
-  font-weight: 700;
-  font-size: 2.6rem;
-}
-.hero p.lead {
-  color: var(--text-2);
-}
-.badge-soft {
-  background: rgba(47, 123, 246, 0.14);
-  color: var(--accent-2);
-  border-radius: 20px;
-  padding: 0.35rem 0.9rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  display: inline-block;
-}
-
-/* ---------- Icono redondeado reutilizable ---------- */
-.icono {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: rgba(47, 123, 246, 0.14);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--accent-2);
-  font-size: 1.2rem;
-}
-
-/* ---------- Hero: imagen ---------- */
-.hero-media-wrap {
-  position: relative;
-}
-.hero-media-wrap::before {
-  content: "";
-  position: absolute;
-  inset: -8%;
-  background: radial-gradient(closest-side, rgba(47, 123, 246, 0.35), transparent 70%);
-  filter: blur(40px);
-  z-index: -1;
-}
-.hero-media {
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  border-radius: 24px;
-  border: 1px solid var(--border);
-  display: block;
-}
-.hero-float-badge {
-  position: absolute;
-  left: 1.25rem;
-  bottom: -1.25rem;
-  background: var(--bg-1);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 0.85rem 1.1rem;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  max-width: 260px;
-  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.35);
-}
-@media (max-width: 991.98px) {
-  .hero-float-badge {
-    position: static;
-    margin-top: 1rem;
-    max-width: none;
-  }
-}
-
-/* ---------- Sección ecografía: bento grid ---------- */
-.bento-grid {
-  display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  gap: 1rem;
-}
-.bento-grid img {
-  width: 100%;
-  border-radius: 16px;
-  border: 1px solid var(--border);
-  object-fit: cover;
-  display: block;
-}
-.bento-grid .bento-tall {
-  grid-row: 1 / 3;
-  height: 100%;
-  aspect-ratio: 3 / 4;
-}
-.bento-grid .bento-square {
-  aspect-ratio: 1 / 1;
-}
-@media (max-width: 575.98px) {
-  .bento-grid {
-    gap: 0.6rem;
-  }
-}
-
-/* ---------- Tarjetas de servicio ---------- */
-.servicio-card {
-  background: var(--bg-1);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 1.5rem;
-  height: 100%;
-  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
-  cursor: pointer;
-}
-.servicio-card:hover {
-  border-color: var(--accent);
-  transform: translateY(-3px);
-  box-shadow: 0 16px 32px -16px rgba(47, 123, 246, 0.5);
-}
-.servicio-card.selected {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent) inset;
-}
-.servicio-card .icono {
-  margin-bottom: 1rem;
-}
-.servicio-card h5 {
-  font-weight: 600;
-}
-.servicio-card .precio {
-  color: var(--accent);
-  font-weight: 600;
-}
-.servicio-card p.muted {
-  color: var(--text-2);
-  font-size: 0.9rem;
-}
-
-/* ---------- Stepper ---------- */
-.stepper {
-  display: flex;
-  gap: 0.5rem;
-  margin-bottom: 2rem;
-}
-.step-dot {
-  flex: 1;
-  height: 4px;
-  border-radius: 4px;
-  background: var(--border);
-}
-.step-dot.active {
-  background: var(--accent);
-}
-
-/* ---------- Selector de horario ---------- */
-.slot-btn {
-  border: 1px solid var(--border);
-  background: var(--bg-2);
-  color: var(--text-1);
-  border-radius: 12px;
-  padding: 0.6rem 0;
-  font-size: 0.9rem;
-  width: 100%;
-}
-.slot-btn.selected {
-  background: var(--accent-gradient);
-  color: #fff;
-  border-color: var(--accent);
-  font-weight: 600;
-}
-.slot-btn:disabled {
-  color: var(--text-3);
-  background: var(--bg-1);
-  border-color: var(--border);
-  cursor: not-allowed;
-}
-
-/* ---------- Formularios ---------- */
-.form-control-issi,
-.form-select-issi {
-  background: var(--bg-2);
-  border: 1px solid var(--border);
-  color: var(--text-1);
-  border-radius: 10px;
-  padding: 0.6rem 0.9rem;
-  width: 100%;
-}
-.form-control-issi::placeholder {
-  color: var(--text-3);
-}
-.form-control-issi:focus,
-.form-select-issi:focus {
-  background: var(--bg-2);
-  color: var(--text-1);
-  border-color: var(--accent);
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(47, 123, 246, 0.18);
-}
-label.form-label-issi {
-  color: var(--text-2);
-  font-size: 0.85rem;
-  margin-bottom: 0.35rem;
-  display: block;
-}
-.text-error {
-  color: var(--danger);
-  font-size: 0.8rem;
-  margin-top: 0.3rem;
-}
-
-/* ---------- Confirmación ---------- */
-.confirm-icon {
-  width: 88px;
-  height: 88px;
-  border-radius: 24px;
-  background: rgba(52, 211, 153, 0.14);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--success);
-  font-size: 2.4rem;
-  margin: 0 auto 1.5rem;
-}
-
-.section-title {
-  font-weight: 700;
-  font-size: 1.3rem;
-  margin-bottom: 1.5rem;
-}
-.divider {
-  border-color: var(--border);
-}
-
-/* ---------- Footer ---------- */
-.footer-issi {
-  background: var(--bg-1);
-  border-top: 1px solid var(--border);
-  color: var(--text-3);
-  padding: 2rem 0;
-  margin-top: 4rem;
-}
-.footer-issi a {
-  color: var(--text-2);
-  text-decoration: none;
-}
-.footer-issi a:hover {
-  color: var(--accent);
-}
-
-/* ---------- Tabla admin ---------- */
-.table-issi {
-  width: 100%;
-  color: var(--text-1);
-  border-collapse: collapse;
-}
-.table-issi th {
-  color: var(--text-2);
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  border-bottom: 1px solid var(--border);
-  padding: 0.75rem 0.5rem;
-  text-align: left;
-}
-.table-issi td {
-  border-bottom: 1px solid var(--border);
-  padding: 0.75rem 0.5rem;
-  font-size: 0.9rem;
-}
-.table-issi tr:hover td {
-  background: var(--bg-2);
-}
-
-.badge-estado {
-  border-radius: 20px;
-  padding: 0.2rem 0.7rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-.badge-estado.pendiente {
-  background: rgba(233, 196, 106, 0.15);
-  color: var(--warning);
-}
-.badge-estado.confirmada {
-  background: rgba(52, 211, 153, 0.15);
-  color: var(--success);
-}
-.badge-estado.cancelada {
-  background: rgba(228, 107, 107, 0.15);
-  color: var(--danger);
-}
-.badge-estado.completada {
-  background: rgba(166, 173, 166, 0.15);
-  color: var(--text-2);
-}
-
-/* ======================================================================
-   Sistema visual Tailwind — panel de gestión (/admin) y sitio público de
-   reservas (Home/Reservar/Cancelar). El preflight global de Tailwind está
-   desactivado (tailwind.config.js) para no pisar el Reboot de Bootstrap
-   que sigue usando Login.jsx, así que este bloque incluye su propio reset,
-   con ámbito a .admin-app y .site-app (los wrappers raíz de cada zona) para
-   no afectar a Login.jsx.
-   ====================================================================== */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:is(.admin-app, .site-app),
-:is(.admin-app, .site-app) *,
-:is(.admin-app, .site-app) *::before,
-:is(.admin-app, .site-app) *::after {
-  box-sizing: border-box;
-  border-width: 0;
-  border-style: solid;
-  border-color: theme("colors.line.DEFAULT");
+/* ======================================================================
+   issifiss · sistema visual "cristal"
+   ----------------------------------------------------------------------
+   .glass        cristal real (backdrop-filter). Solo en superficies que
+                 flotan sobre contenido: navegación, hojas, cabeceras.
+   .glass-soft   mismo aspecto SIN desenfoque. Para tarjetas y listas: el
+                 fondo que tienen detrás ya es difuso, y desenfocar decenas
+                 de tarjetas a la vez arruina el scroll en móvil.
+   .glass-tint   superficie de acento (verde azulado del logo).
+   .field        campos de formulario.
+   ====================================================================== */
+@layer base {
+  html {
+    background: theme("colors.canvas.DEFAULT");
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 6rem;
+  }
+  body {
+    font-family: theme("fontFamily.sans");
+    color: theme("colors.ink.DEFAULT");
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    min-height: 100dvh;
+    line-height: 1.5;
+  }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible {
+    outline: 2px solid theme("colors.sage.600");
+    outline-offset: 3px;
+  }
+  ::selection { background: theme("colors.sage.200"); }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  * { scrollbar-color: rgba(12, 60, 64, 0.25) transparent; }
 }
 
-:is(.admin-app, .site-app) {
-  margin: 0;
-  font-family: theme("fontFamily.sans");
-  color: theme("colors.ink.DEFAULT");
-  background: theme("colors.canvas.DEFAULT");
-  -webkit-font-smoothing: antialiased;
-  -webkit-tap-highlight-color: transparent;
-  min-height: 100dvh;
-  line-height: 1.5;
+@layer components {
+  .glass,
+  .glass-soft {
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(12, 60, 64, 0.07),
+      0 1px 2px rgba(12, 60, 64, 0.05), 0 16px 36px -20px rgba(12, 60, 64, 0.26);
+  }
+  .glass {
+    background: linear-gradient(150deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.64));
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+  }
+  .glass-soft {
+    background: linear-gradient(150deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.58));
+  }
+  .glass-press {
+    transition: transform 0.35s theme("transitionTimingFunction.out"), box-shadow 0.35s theme("transitionTimingFunction.out"),
+      background-color 0.2s;
+  }
+  .glass-press:active { transform: scale(0.98); }
+  @media (hover: hover) {
+    .glass-press:hover {
+      transform: translateY(-2px);
+      box-shadow: inset 0 1px 0 #fff, 0 2px 4px rgba(12, 60, 64, 0.05), 0 26px 48px -22px rgba(12, 60, 64, 0.38);
+    }
+  }
+  .glass-tint {
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: radial-gradient(120% 140% at 0% 0%, #2f9695 0%, transparent 60%),
+      radial-gradient(90% 120% at 100% 100%, #137a7b 0%, transparent 65%), #0b4d51;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 28px 56px -26px rgba(11, 77, 81, 0.75);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass { background: rgba(255, 255, 255, 0.94); }
+  }
+
+  .field {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 3rem;
+    border-radius: 0.95rem;
+    border: 1px solid rgba(12, 60, 64, 0.16);
+    background: rgba(255, 255, 255, 0.78);
+    padding: 0 1rem;
+    font-size: 15px;
+    color: theme("colors.ink.DEFAULT");
+    transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+  }
+  .field-sm { height: 2.6rem; border-radius: 0.8rem; padding: 0 0.75rem; font-size: 14px; }
+  .field[type="time"] { padding: 0 0.6rem; }
+  .field[type="time"]::-webkit-calendar-picker-indicator { margin-left: 0; opacity: 0.55; }
+  .field::placeholder { color: theme("colors.ink.faint"); }
+  .field:focus {
+    outline: none;
+    background: #fff;
+    border-color: theme("colors.sage.500");
+    box-shadow: 0 0 0 4px rgba(47, 150, 149, 0.18);
+  }
+  .field:disabled { background: rgba(226, 236, 236, 0.7); color: theme("colors.ink.muted"); }
+
+  /* Titulares: peso fino + seminegrita en la misma frase. */
+  .display { font-weight: 300; letter-spacing: -0.035em; line-height: 1.04; }
+  .display strong { font-weight: 600; }
+  .tracking-display { letter-spacing: -0.022em; }
+  .label { font-size: 13px; font-weight: 600; color: theme("colors.ink.muted"); }
+
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+
+  /* Brillo que recorre los botones principales al pasar por encima. */
+  .shine { position: relative; overflow: hidden; }
+  .shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.45) 50%, transparent 65%);
+    transform: translateX(-110%);
+  }
+  @media (hover: hover) {
+    .shine:hover::after { transform: translateX(110%); transition: transform 0.8s theme("transitionTimingFunction.out"); }
+  }
+
+  /* Reflejo que sigue al puntero (ver fx/Spotlight.jsx). */
+  .spotlight { position: relative; isolation: isolate; }
+  .spotlight::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 0.35s;
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(105, 174, 173, 0.38), transparent 70%);
+  }
+  @media (hover: hover) { .spotlight:hover::before { opacity: 1; } }
+
+  /* Fondo ambiental fijo (toda la app menos la portada, que usa WebGL). */
+  .ambient { position: fixed; inset: 0; z-index: -10; overflow: hidden; pointer-events: none; }
+  .ambient i { position: absolute; border-radius: 9999px; will-change: transform; }
+  .ambient i:nth-child(1) {
+    width: 70vmax; height: 70vmax; left: -22vmax; top: -30vmax;
+    background: radial-gradient(closest-side, rgba(105, 174, 173, 0.5), transparent);
+    animation: drift-a 26s ease-in-out infinite alternate;
+  }
+  .ambient i:nth-child(2) {
+    width: 60vmax; height: 60vmax; right: -24vmax; top: 4vmax;
+    background: radial-gradient(closest-side, rgba(168, 208, 232, 0.6), transparent);
+    animation: drift-b 32s ease-in-out infinite alternate;
+  }
+  .ambient i:nth-child(3) {
+    width: 56vmax; height: 56vmax; left: 12vmax; bottom: -34vmax;
+    background: radial-gradient(closest-side, rgba(138, 198, 197, 0.45), transparent);
+    animation: drift-a 38s ease-in-out infinite alternate-reverse;
+  }
+
+  .page-in { animation: page-in 0.5s theme("transitionTimingFunction.out"); }
+  .draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 0.7s 0.25s theme("transitionTimingFunction.out") forwards; }
+  .pop { animation: pop 0.6s theme("transitionTimingFunction.out"); }
+  .ping-soft { animation: ping-soft 2.4s ease-out infinite; }
+  .bar-grow { transform-origin: bottom; animation: bar-grow 0.9s theme("transitionTimingFunction.out") backwards; }
+  .skeleton {
+    background: linear-gradient(100deg, rgba(255, 255, 255, 0.5) 30%, rgba(255, 255, 255, 0.95) 50%, rgba(255, 255, 255, 0.5) 70%) 0 0 / 220% 100%;
+    animation: shimmer 1.6s linear infinite;
+  }
 }
 
-:is(.admin-app, .site-app) h1,
-:is(.admin-app, .site-app) h2,
-:is(.admin-app, .site-app) h3,
-:is(.admin-app, .site-app) h4,
-:is(.admin-app, .site-app) p,
-:is(.admin-app, .site-app) figure {
-  margin: 0;
-}
-
-:is(.admin-app, .site-app) ul,
-:is(.admin-app, .site-app) ol {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-:is(.admin-app, .site-app) button,
-:is(.admin-app, .site-app) input:not([type="checkbox"]):not([type="radio"]),
-:is(.admin-app, .site-app) textarea,
-:is(.admin-app, .site-app) select {
-  font: inherit;
-  color: inherit;
-  background: transparent;
-  appearance: none;
-  -webkit-appearance: none;
-}
-
-/* Checkboxes/radios keep native appearance (excluded above) so their
-   built-in checkmark and the "accent-*" utility actually render — with
-   appearance:none the browser draws nothing at all, not even a visible box. */
-:is(.admin-app, .site-app) input[type="checkbox"],
-:is(.admin-app, .site-app) input[type="radio"] {
-  font: inherit;
-  border-width: 1px;
-}
-
-:is(.admin-app, .site-app) button {
-  cursor: pointer;
-  text-align: inherit;
-}
-:is(.admin-app, .site-app) button:disabled {
-  cursor: not-allowed;
-}
-
-:is(.admin-app, .site-app) a {
-  color: inherit;
-  text-decoration: none;
-}
-
-:is(.admin-app, .site-app) img,
-:is(.admin-app, .site-app) svg {
-  display: block;
-  max-width: 100%;
-}
-
-:is(.admin-app, .site-app) :focus-visible {
-  outline: 2px solid theme("colors.sage.500");
-  outline-offset: 2px;
-  border-radius: 6px;
-}
-
-:is(.admin-app, .site-app) ::selection {
-  background: theme("colors.sage.200");
-}
-
-:is(.admin-app, .site-app) ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-:is(.admin-app, .site-app) ::-webkit-scrollbar-track {
-  background: transparent;
-}
-:is(.admin-app, .site-app) ::-webkit-scrollbar-thumb {
-  background: rgba(60, 60, 67, 0.18);
-  border-radius: 8px;
-}
-:is(.admin-app, .site-app) ::-webkit-scrollbar-thumb:hover {
-  background: rgba(60, 60, 67, 0.3);
-}
-
-:is(.admin-app, .site-app) .no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-:is(.admin-app, .site-app) .no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-:is(.admin-app, .site-app) .tracking-display {
-  letter-spacing: -0.02em;
-}
-:is(.admin-app, .site-app) .tracking-eyebrow {
-  letter-spacing: 0.02em;
-}
+@keyframes drift-a { to { transform: translate3d(9vmax, 7vmax, 0) scale(1.12); } }
+@keyframes drift-b { to { transform: translate3d(-11vmax, 9vmax, 0) scale(0.92); } }
+@keyframes page-in { from { opacity: 0; } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes pop { from { opacity: 0; transform: scale(0.6); } 60% { transform: scale(1.06); } }
+@keyframes ping-soft { from { transform: scale(0.6); opacity: 0.7; } to { transform: scale(2.4); opacity: 0; } }
+@keyframes bar-grow { from { transform: scaleY(0); } }
+@keyframes shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.admin-app, .site-app) *,
-  :is(.admin-app, .site-app) *::before,
-  :is(.admin-app, .site-app) *::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
 }
 
-/* ---------- Evitar el zoom automático de iOS Safari al enfocar un input ----------
-   Safari en iOS hace zoom automático sobre cualquier campo cuyo font-size
-   calculado sea menor de 16px. Se fuerza aquí para TODOS los input/select/
-   textarea del sitio (tanto los .form-control-issi de Bootstrap como los
-   Tailwind de /admin), en vez de subir el tamaño de letra manualmente campo
-   a campo — así no depende de que cada input use la clase de texto correcta.
-   El ":not(#zoom-fix-specificity)" no excluye nada real (ningún elemento
-   tiene ese id): es un truco para que el selector cuente como si tuviera un
-   id y así la especificidad supere a las utilidades de Tailwind, que en
-   este proyecto se generan TODAS con !important (tailwind.config.js,
-   "important: true", necesario para convivir con Bootstrap) — sin esto, una
-   clase como "text-sm" en un input le seguía ganando a esta regla pese a
-   ser ambas !important, porque a igualdad de "importancia" decide la
-   especificidad, y una clase gana a un selector de etiqueta simple. */
+/* iOS Safari amplía la página al enfocar un campo con letra menor de 16px. */
 @media (max-width: 767px) {
-  input:not(#zoom-fix-specificity),
-  select:not(#zoom-fix-specificity),
-  textarea:not(#zoom-fix-specificity) {
-    font-size: 16px !important;
-  }
+  input, select, textarea { font-size: 16px !important; }
 }

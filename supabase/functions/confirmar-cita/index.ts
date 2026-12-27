@@ -33,6 +33,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { corsHeaders, enviarEmail, jsonResponse } from "../_shared/resend.ts";
+import { dentroDeLimites, escaparHtml, esUuid, ipDe, MENSAJE_LIMITE } from "../_shared/seguridad.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -77,8 +78,8 @@ async function notificarConfirmacionPaciente(cita: CitaConfirmable) {
     subject: `Tu cita en issifiss está confirmada · ${formatearFecha(inicio)}`,
     html: `
       <h2>¡Tu cita está confirmada!</h2>
-      <p>Hola ${cita.pacientes.nombre}, tu fisio ha confirmado tu reserva:</p>
-      <p><strong>Servicio:</strong> ${cita.servicios?.nombre ?? "Sesión"}</p>
+      <p>Hola ${escaparHtml(cita.pacientes.nombre)}, tu fisio ha confirmado tu reserva:</p>
+      <p><strong>Servicio:</strong> ${escaparHtml(cita.servicios?.nombre ?? "Sesión")}</p>
       <p><strong>Fecha:</strong> ${formatearFecha(inicio)}</p>
       <p><strong>Hora:</strong> ${formatearHora(inicio)}</p>
       <p>¡Te esperamos!</p>
@@ -94,10 +95,14 @@ serve(async (req: Request) => {
   const url = new URL(req.url);
 
   try {
+    if (!(await dentroDeLimites(supabaseAdmin, [{ tipo: "confirmar-cita-ip", valor: ipDe(req), max: 40, minutos: 60 }]))) {
+      return jsonResponse({ error: MENSAJE_LIMITE }, 429);
+    }
+
     if (req.method === "GET") {
       const token = url.searchParams.get("token");
-      if (!token) {
-        return jsonResponse({ error: "Falta el token de la cita" }, 400);
+      if (!esUuid(token)) {
+        return jsonResponse({ error: "El enlace no es válido" }, 400);
       }
 
       const { data: cita, error } = await buscarCitaPorToken(token);
@@ -110,9 +115,9 @@ serve(async (req: Request) => {
 
     if (req.method === "POST") {
       const body = await req.json().catch(() => ({}));
-      const token: string | undefined = body.token;
-      if (!token) {
-        return jsonResponse({ error: "Falta el token de la cita" }, 400);
+      const token: unknown = body.token;
+      if (!esUuid(token)) {
+        return jsonResponse({ error: "El enlace no es válido" }, 400);
       }
 
       const { data: cita, error: buscarError } = await buscarCitaPorToken(token);

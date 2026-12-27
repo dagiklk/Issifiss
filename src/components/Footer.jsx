@@ -1,22 +1,44 @@
 import { Link } from "react-router-dom";
+import IconoInstagram from "./IconoInstagram.jsx";
+import { CLINICA } from "../lib/clinica.js";
 import logo from "../assets/logo.png";
+
+const enlace = "transition-colors hover:text-ink";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-line bg-gradient-to-b from-canvas-sunken to-canvas">
-      <div className="mx-auto flex max-w-5xl flex-col items-center gap-3 px-4 py-8 text-center lg:flex-row lg:justify-between lg:px-8 lg:text-left">
-        <div className="flex items-center gap-2.5">
-          <img src={logo} alt="issifiss" className="h-6 w-6 object-contain" />
-          <p className="text-[13px] text-ink-muted">© {new Date().getFullYear()} issifiss · Fisioterapia</p>
+    <footer className="mt-10 px-3 pb-3 lg:px-6 lg:pb-6">
+      <div className="glass-soft mx-auto max-w-6xl rounded-4xl px-6 py-9 lg:px-10">
+        <div className="flex flex-col justify-between gap-8 md:flex-row">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <img src={logo} alt="" className="h-12 w-12 object-contain" />
+              <p className="text-[19px] font-semibold tracking-display text-ink">
+                issi<span className="text-sage-600">fiss</span>
+              </p>
+            </div>
+            <p className="mt-3 max-w-xs text-[14px] text-ink-muted">Fisioterapia avanzada con ecografía, en Fuenlabrada.</p>
+          </div>
+          <address className="flex flex-col gap-1.5 text-[14px] not-italic text-ink-muted">
+            <a href={CLINICA.mapsFicha} target="_blank" rel="noreferrer" className={enlace}>
+              {CLINICA.direccion}
+              <br />
+              {CLINICA.lugar}
+              <br />
+              {CLINICA.localidad}
+            </a>
+            <a href={CLINICA.telefonoHref} className={enlace}>{CLINICA.telefono}</a>
+            <a href={CLINICA.instagram} target="_blank" rel="noreferrer" className={"inline-flex items-center gap-1.5 " + enlace}>
+              <IconoInstagram size={15} /> @issifiss
+            </a>
+          </address>
+          <nav aria-label="Legal" className="flex flex-col gap-1.5 text-[14px] text-ink-muted">
+            <Link to="/aviso-legal" className={enlace}>Aviso legal</Link>
+            <Link to="/privacidad" className={enlace}>Privacidad</Link>
+            <Link to="/terminos" className={enlace}>Términos y condiciones</Link>
+          </nav>
         </div>
-        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-[13px] text-ink-muted">
-          <a href="https://instagram.com/issifiss" target="_blank" rel="noreferrer" className="transition-colors hover:text-ink">
-            @issifiss
-          </a>
-          <Link to="/aviso-legal" className="transition-colors hover:text-ink">Aviso legal</Link>
-          <Link to="/privacidad" className="transition-colors hover:text-ink">Privacidad</Link>
-          <Link to="/terminos" className="transition-colors hover:text-ink">Términos y condiciones</Link>
-        </div>
+        <p className="mt-8 border-t border-line pt-5 text-[13px] text-ink-faint">© {new Date().getFullYear()} issifiss Fisioterapia</p>
       </div>
     </footer>
   );

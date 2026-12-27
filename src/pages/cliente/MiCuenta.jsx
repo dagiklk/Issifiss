@@ -6,35 +6,37 @@ import Navbar from "../../components/Navbar.jsx";
 import Footer from "../../components/Footer.jsx";
 import Card from "../../components/admin/ui/Card.jsx";
 import Button from "../../components/admin/ui/Button.jsx";
+import { SkeletonCard } from "../../components/admin/ui/Skeleton.jsx";
 import StatusBadge from "../../components/admin/ui/StatusBadge.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { supabase } from "../../lib/supabaseClient.js";
 import { obtenerPacientePropio } from "../../lib/clientePaciente.js";
 
 const inputClass =
-  "h-11 w-full rounded-xl border border-line bg-white px-3.5 text-[14px] text-ink placeholder:text-ink-faint focus:border-sage-300 focus:outline-none";
+  "field";
 const inputDisabledClass =
-  "h-11 w-full rounded-xl border border-line bg-canvas-sunken px-3.5 text-[14px] text-ink-muted";
+  "field";
 
 function CitaRow({ cita, cancelable }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 last:border-b-0">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 last:border-b-0">
       <div className="min-w-0">
-        <p className="truncate text-[13.5px] font-medium text-ink">{cita.servicios?.nombre || "Sesión"}</p>
-        <p className="text-[12.5px] text-ink-muted">
+        <p className="text-[15px] font-semibold text-ink">{cita.servicios?.nombre || "Sesión"}</p>
+        <p className="text-[14px] text-ink-muted">
           {new Date(cita.fecha_hora_inicio).toLocaleString("es-ES", {
             weekday: "short",
             day: "numeric",
             month: "short",
             hour: "2-digit",
             minute: "2-digit",
+            timeZone: "Europe/Madrid",
           })}
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-2.5">
         <StatusBadge status={cita.estado} />
         {cancelable && (
-          <Link to={`/cancelar?token=${cita.token_cancelacion}`} className="text-[12.5px] font-medium text-sage-700 underline underline-offset-2">
+          <Link to={`/cancelar?token=${cita.token_cancelacion}`} className="text-[14px] font-medium text-sage-700 underline underline-offset-2">
             Cambiar / cancelar
           </Link>
         )}
@@ -143,8 +145,8 @@ export default function MiCuenta() {
       setErrorPassword("Introduce tu contraseña actual");
       return;
     }
-    if (!passwords.nueva || passwords.nueva.length < 6) {
-      setErrorPassword("La contraseña debe tener al menos 6 caracteres");
+    if (!passwords.nueva || passwords.nueva.length < 8) {
+      setErrorPassword("La contraseña debe tener al menos 8 caracteres");
       return;
     }
     if (passwords.nueva !== passwords.confirmar) {
@@ -182,25 +184,41 @@ export default function MiCuenta() {
   const pasadas = citas.filter((c) => !proximas.includes(c));
 
   return (
-    <div className="site-app min-h-dvh bg-canvas">
+    <div className="site-app min-h-dvh page-in">
       <Navbar />
-      <div className="mx-auto flex max-w-xl flex-col gap-6 px-4 py-8 lg:px-8 lg:py-12">
+      <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-8 lg:px-8 lg:py-12">
         <div>
-          <h1 className="font-display text-[20px] font-semibold tracking-display text-ink">Mi cuenta</h1>
-          <p className="mt-1 text-[13.5px] text-ink-muted">Tus datos y tu historial de citas.</p>
+          <h1 className="font-display text-[36px] font-semibold tracking-display text-ink">Mi cuenta</h1>
+          <p className="mt-1 text-[14px] text-ink-muted">Tus datos y tu historial de citas.</p>
         </div>
 
         {cargando ? (
-          <p className="text-[13.5px] text-ink-faint">Cargando…</p>
+          <div className="flex flex-col gap-3"><SkeletonCard /><SkeletonCard /><SkeletonCard /></div>
         ) : errorCarga ? (
-          <p className="text-[13.5px] text-rose-600">{errorCarga}</p>
+          <p className="text-[14px] text-rose-600">{errorCarga}</p>
         ) : (
           <>
-            <Card className="p-5">
-              <p className="mb-4 text-[12.5px] font-medium uppercase tracking-eyebrow text-ink-faint">Tus datos</p>
+            <div>
+              <div className="mb-2.5 flex items-center justify-between px-1">
+                <p className="label">Próximas citas</p>
+                <Button as={Link} to="/reservar" variant="accent" size="sm">
+                  Reservar cita
+                </Button>
+              </div>
+              <Card className="overflow-hidden p-0">
+                {proximas.length === 0 ? (
+                  <p className="px-4 py-4 text-[14px] text-ink-faint">No tienes citas próximas.</p>
+                ) : (
+                  proximas.map((c) => <CitaRow key={c.id} cita={c} cancelable={c.estado !== "cancelada"} />)
+                )}
+              </Card>
+            </div>
+
+            <Card className="p-6">
+              <p className="mb-4 label">Tus datos</p>
               <form onSubmit={guardarPerfil} className="flex flex-col gap-4">
                 <div>
-                  <label className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">Nombre completo</label>
+                  <label className="label mb-1.5 block">Nombre completo</label>
                   <input
                     className={inputClass}
                     value={form.nombre}
@@ -209,12 +227,12 @@ export default function MiCuenta() {
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">Email</label>
+                    <label className="label mb-1.5 block">Email</label>
                     <input className={inputDisabledClass} type="email" value={user?.email || ""} disabled readOnly />
-                    <p className="mt-1.5 text-[12px] text-ink-faint">El email no se puede cambiar aquí.</p>
+                    <p className="mt-1.5 text-[13px] text-ink-faint">El email no se puede cambiar aquí.</p>
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">Teléfono</label>
+                    <label className="label mb-1.5 block">Teléfono</label>
                     <input
                       className={inputClass}
                       type="tel"
@@ -224,7 +242,7 @@ export default function MiCuenta() {
                   </div>
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">DNI/NIF</label>
+                  <label className="label mb-1.5 block">DNI/NIF</label>
                   <input
                     className={inputClass}
                     type="text"
@@ -232,7 +250,7 @@ export default function MiCuenta() {
                     onChange={(e) => setForm((p) => ({ ...p, dni: e.target.value.toUpperCase() }))}
                     placeholder="12345678A"
                   />
-                  <p className="mt-1.5 text-[12px] text-ink-faint">Lo necesitamos para poder emitirte factura de tus sesiones.</p>
+                  <p className="mt-1.5 text-[13px] text-ink-faint">Lo necesitamos para poder emitirte factura de tus sesiones.</p>
                 </div>
                 <Button type="submit" variant="secondary" disabled={guardando} className="self-start">
                   {guardando ? "Guardando…" : "Guardar cambios"}
@@ -240,11 +258,11 @@ export default function MiCuenta() {
               </form>
             </Card>
 
-            <Card className="p-5">
-              <p className="mb-4 text-[12.5px] font-medium uppercase tracking-eyebrow text-ink-faint">Cambiar contraseña</p>
+            <Card className="p-6">
+              <p className="mb-4 label">Cambiar contraseña</p>
               <form onSubmit={cambiarPassword} className="flex flex-col gap-4">
                 <div>
-                  <label className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">Contraseña actual</label>
+                  <label className="label mb-1.5 block">Contraseña actual</label>
                   <input
                     className={inputClass}
                     type="password"
@@ -254,17 +272,17 @@ export default function MiCuenta() {
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">Nueva contraseña</label>
+                    <label className="label mb-1.5 block">Nueva contraseña</label>
                     <input
                       className={inputClass}
                       type="password"
-                      placeholder="Mínimo 6 caracteres"
+                      placeholder="Mínimo 8 caracteres"
                       value={passwords.nueva}
                       onChange={(e) => setPasswords((p) => ({ ...p, nueva: e.target.value }))}
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">Confirmar contraseña</label>
+                    <label className="label mb-1.5 block">Confirmar contraseña</label>
                     <input
                       className={inputClass}
                       type="password"
@@ -273,32 +291,16 @@ export default function MiCuenta() {
                     />
                   </div>
                 </div>
-                {errorPassword && <p className="text-[12.5px] text-rose-600">{errorPassword}</p>}
+                {errorPassword && <p className="text-[14px] text-rose-600">{errorPassword}</p>}
                 <Button type="submit" variant="secondary" disabled={cambiandoPassword} className="self-start">
                   {cambiandoPassword ? "Actualizando…" : "Actualizar contraseña"}
                 </Button>
               </form>
             </Card>
 
-            <div>
-              <div className="mb-2.5 flex items-center justify-between px-1">
-                <p className="text-[12.5px] font-medium uppercase tracking-eyebrow text-ink-faint">Próximas citas</p>
-                <Button as={Link} to="/reservar" variant="accent" size="sm">
-                  Reservar cita
-                </Button>
-              </div>
-              <Card className="overflow-hidden p-0">
-                {proximas.length === 0 ? (
-                  <p className="px-4 py-4 text-[13.5px] text-ink-faint">No tienes citas próximas.</p>
-                ) : (
-                  proximas.map((c) => <CitaRow key={c.id} cita={c} cancelable={c.estado !== "cancelada"} />)
-                )}
-              </Card>
-            </div>
-
             {pasadas.length > 0 && (
               <div>
-                <p className="mb-2.5 px-1 text-[12.5px] font-medium uppercase tracking-eyebrow text-ink-faint">Historial</p>
+                <p className="mb-2.5 px-1 label">Historial</p>
                 <Card className="overflow-hidden p-0">
                   {pasadas.map((c) => (
                     <CitaRow key={c.id} cita={c} cancelable={false} />

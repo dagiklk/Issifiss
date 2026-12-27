@@ -12,7 +12,7 @@ export default function PageHeader({ title, subtitle, back, actions, sticky = tr
   return (
     <header
       className={clsx(
-        sticky && "sticky top-0 z-20 bg-canvas/80 backdrop-blur-xl backdrop-saturate-150",
+        sticky && "sticky top-0 z-20 pb-3 before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-[200vw] before:-translate-x-1/2 before:bg-canvas/50 before:backdrop-blur-xl before:[mask-image:linear-gradient(#000_65%,transparent)]",
         "border-b border-transparent",
         className
       )}
@@ -37,12 +37,12 @@ export default function PageHeader({ title, subtitle, back, actions, sticky = tr
           <h1
             className={clsx(
               "truncate font-display font-semibold tracking-display text-ink",
-              large ? "text-[26px] lg:text-[30px]" : "text-[19px]"
+              large ? "text-[30px] lg:text-[36px]" : "text-[24px] lg:text-[32px]"
             )}
           >
             {title}
           </h1>
-          {subtitle && <p className="mt-0.5 truncate text-[13.5px] text-ink-muted">{subtitle}</p>}
+          {subtitle && <p className="mt-0.5 truncate text-[14px] text-ink-muted">{subtitle}</p>}
         </div>
         {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
       </div>

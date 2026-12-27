@@ -3,12 +3,12 @@ import clsx from "clsx";
 // Soft, desaturated pairs — enough hue variety to tell patients apart at a
 // glance without the screen reading as colorful/SaaS.
 const PALETTE = [
-  { bg: "#E7F3EF", fg: "#1E8271" },
-  { bg: "#FBEACB", fg: "#8A5A16" },
-  { bg: "#FBDCDC", fg: "#A5433E" },
-  { bg: "#E8EEF6", fg: "#3F5E82" },
-  { bg: "#F1E9F5", fg: "#6E4C81" },
-  { bg: "#EFF0E4", fg: "#5B6136" },
+  { bg: "linear-gradient(145deg,#D5ECEC,#9FD0CF)", fg: "#0B4D51" },
+  { bg: "linear-gradient(145deg,#FBEBCB,#F0CD8D)", fg: "#6E450A" },
+  { bg: "linear-gradient(145deg,#FBDDDE,#F1B4B8)", fg: "#8A2A33" },
+  { bg: "linear-gradient(145deg,#DDEAF6,#AFCBE6)", fg: "#24486B" },
+  { bg: "linear-gradient(145deg,#E9E1F3,#C9B7E0)", fg: "#4E3470" },
+  { bg: "linear-gradient(145deg,#E8EDDB,#C5D2A6)", fg: "#45521F" },
 ];
 
 function hashString(str) {

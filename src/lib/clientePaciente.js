@@ -18,7 +18,7 @@ export async function obtenerPacientePropio(user) {
   // paciente en vez de crearle uno nuevo vacío. Ver claim_paciente_by_email()
   // en supabase/schema_vincular_paciente_existente.sql.
   const { data: adoptado, error: claimError } = await supabase.rpc("claim_paciente_by_email");
-  if (!claimError && adoptado) return adoptado;
+  if (!claimError && adoptado?.id) return adoptado;
 
   const meta = user.user_metadata || {};
   const { data: nuevo, error: insertError } = await supabase

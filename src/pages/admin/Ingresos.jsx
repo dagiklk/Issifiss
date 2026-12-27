@@ -18,10 +18,10 @@ function StatTile({ label, value, sub, icon: Icon, tone }) {
     <Card className="flex-1 p-4">
       <div className="flex items-center gap-2 text-ink-faint">
         <Icon size={15} strokeWidth={1.8} />
-        <span className="text-[11.5px] font-medium">{label}</span>
+        <span className="text-[13px] font-medium">{label}</span>
       </div>
-      <p className={`mt-1.5 text-[22px] font-semibold tracking-display ${tone || "text-ink"}`}>{value}</p>
-      {sub && <p className="mt-0.5 text-[11.5px] text-ink-faint">{sub}</p>}
+      <p className={`mt-1.5 text-[22px] font-light tracking-display sm:text-[28px] lg:text-[38px] ${tone || "text-ink"}`}>{value}</p>
+      {sub && <p className="mt-0.5 text-[13px] text-ink-faint">{sub}</p>}
     </Card>
   );
 }
@@ -62,7 +62,7 @@ export default function Ingresos() {
         <div className="mb-5 flex items-center justify-center gap-3">
           <button
             onClick={() => setMes((m) => subMonths(m, 1))}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-canvas-sunken text-ink-muted transition-transform duration-150 active:scale-90"
+            className="flex h-9 w-9 items-center justify-center glass-soft rounded-full text-ink transition-transform duration-150 active:scale-90"
             aria-label="Mes anterior"
           >
             <ChevronLeft size={17} strokeWidth={2} />
@@ -73,14 +73,14 @@ export default function Ingresos() {
           <button
             onClick={() => setMes((m) => subMonths(m, -1))}
             disabled={esMesActual}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-canvas-sunken text-ink-muted transition-transform duration-150 active:scale-90 disabled:opacity-30"
+            className="flex h-9 w-9 items-center justify-center glass-soft rounded-full text-ink transition-transform duration-150 active:scale-90 disabled:opacity-30"
             aria-label="Mes siguiente"
           >
             <ChevronRight size={17} strokeWidth={2} />
           </button>
         </div>
 
-        <div className="flex gap-3">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 [&>*:first-child]:col-span-2 lg:[&>*:first-child]:col-span-1">
           <StatTile label="Ingresos del mes" value={formatEUR(ingresos)} icon={Euro} tone="text-sage-700" />
           <StatTile label="Completadas" value={completadas.length} icon={CalendarCheck2} />
           <StatTile
@@ -93,25 +93,26 @@ export default function Ingresos() {
         </div>
 
         <Card className="mt-4 p-5">
-          <p className="mb-4 text-[13px] font-semibold text-ink">Últimos 6 meses</p>
-          <div className="flex items-end justify-between gap-2" style={{ height: 110 }}>
-            {historico.map(({ mes: m, total }) => (
-              <div key={m.toISOString()} className="flex flex-1 flex-col items-center gap-2">
-                <div className="flex h-20 w-full items-end justify-center">
+          <p className="mb-4 text-[17px] font-semibold tracking-display text-ink">Últimos 6 meses</p>
+          <div className="flex items-end justify-between gap-2" style={{ height: 230 }}>
+            {historico.map(({ mes: m, total }, i) => (
+              <div key={m.toISOString()} className="flex min-w-0 flex-1 flex-col items-center gap-2">
+                <div className="flex h-[180px] w-full flex-col items-center justify-end gap-1.5">
+                  <span className="whitespace-nowrap text-[11.5px] font-semibold tabular-nums text-ink-soft sm:text-[13px]">{total > 0 ? `${Math.round(total).toLocaleString("es-ES", { useGrouping: "always" })} €` : ""}</span>
                   <div
-                    className="w-7 rounded-full bg-sage-500/80 transition-[height] duration-500 ease-out"
-                    style={{ height: `${Math.max((total / maxTotal) * 100, total > 0 ? 8 : 3)}%` }}
+                    className={"bar-grow w-full max-w-[64px] rounded-2xl transition-[height] duration-700 ease-out " + (i === 5 ? "bg-gradient-to-t from-sage-700 to-sage-500" : total ? "bg-sage-300" : "bg-ink/[0.08]")}
+                    style={{ height: `${total > 0 ? Math.max((total / maxTotal) * 84, 8) : 3}%`, animationDelay: `${i * 60}ms` }}
                     title={formatEUR(total)}
                   />
                 </div>
-                <span className="text-[10.5px] font-medium text-ink-faint">{capitalize(format(m, "LLL", { locale: es })).replace(".", "")}</span>
+                <span className="text-[13px] font-medium text-ink-muted">{capitalize(format(m, "LLL", { locale: es })).replace(".", "")}</span>
               </div>
             ))}
           </div>
         </Card>
 
         <div className="mt-6">
-          <p className="mb-2.5 px-1 text-[12.5px] font-medium uppercase tracking-eyebrow text-ink-faint">
+          <p className="mb-2.5 px-1 label">
             Sesiones completadas este mes
           </p>
           <Card className="overflow-hidden p-0">
@@ -124,10 +125,10 @@ export default function Ingresos() {
               />
             ) : (
               completadas.map((c) => (
-                <div key={c.id} className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 last:border-b-0">
+                <div key={c.id} className="flex items-center justify-between gap-3 border-b border-line px-5 py-4 last:border-b-0">
                   <div className="min-w-0">
-                    <p className="truncate text-[13.5px] font-medium text-ink">{patientFullName(c.paciente)}</p>
-                    <p className="text-[12px] text-ink-muted">
+                    <p className="truncate text-[14px] font-medium text-ink">{patientFullName(c.paciente)}</p>
+                    <p className="text-[13px] text-ink-muted">
                       {formatShortDate(c.fecha)} · {c.tratamiento?.nombre}
                     </p>
                   </div>

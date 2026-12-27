@@ -83,20 +83,20 @@ export default function Pacientes() {
             onChange={(e) => setNombre(e.target.value)}
             placeholder="Nombre completo"
             autoFocus
-            className="h-11 rounded-xl border border-line px-3.5 text-[14px] focus:border-sage-300"
+            className="field"
           />
           <input
             value={telefono}
             onChange={(e) => setTelefono(e.target.value)}
             placeholder="Teléfono"
-            className="h-11 rounded-xl border border-line px-3.5 text-[14px] focus:border-sage-300"
+            className="field"
           />
           <input
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Email (opcional)"
             type="email"
-            className="h-11 rounded-xl border border-line px-3.5 text-[14px] focus:border-sage-300"
+            className="field"
           />
           <Button variant="accent" block disabled={!nombre.trim() || saving} onClick={guardarNuevo} className="mt-1.5">
             {saving ? "Guardando…" : "Guardar paciente"}

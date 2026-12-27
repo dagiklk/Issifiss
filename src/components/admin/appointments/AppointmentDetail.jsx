@@ -26,7 +26,7 @@ function Row({ icon: Icon, label, value }) {
         <Icon size={16} strokeWidth={1.8} />
       </span>
       <div className="min-w-0">
-        <p className="text-[11.5px] text-ink-faint">{label}</p>
+        <p className="text-[13px] text-ink-faint">{label}</p>
         <p className="truncate text-[14px] font-medium text-ink">{value}</p>
       </div>
     </div>
@@ -163,12 +163,12 @@ export default function AppointmentDetail({ cita, onClose, onStatusChange }) {
   if (pasoFactura === "preguntar") {
     return (
       <div className="flex flex-col items-center gap-4 py-6 text-center">
-        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-sage-50 text-sage-600">
+        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-sage-50 text-sage-700">
           <FileText size={24} strokeWidth={1.8} />
         </span>
         <div>
           <p className="text-[15px] font-semibold text-ink">Sesión completada</p>
-          <p className="mt-1 text-[13.5px] text-ink-muted">¿Quieres generar la factura de esta sesión?</p>
+          <p className="mt-1 text-[14px] text-ink-muted">¿Quieres generar la factura de esta sesión?</p>
         </div>
         <div className="mt-2 flex w-full gap-2">
           <Button variant="secondary" block onClick={() => responderPreguntaFactura(false)}>
@@ -193,9 +193,9 @@ export default function AppointmentDetail({ cita, onClose, onStatusChange }) {
         </div>
 
         <div>
-          <label className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">DNI/NIF del cliente</label>
+          <label className="label mb-1.5 block">DNI/NIF del cliente</label>
           <input
-            className="h-11 w-full rounded-xl border border-line bg-canvas-sunken/60 px-3.5 text-[14px] text-ink placeholder:text-ink-faint focus:border-sage-300 focus:bg-white"
+            className="field"
             value={dni}
             onChange={(e) => setDni(e.target.value.toUpperCase())}
             placeholder="12345678A"
@@ -204,7 +204,7 @@ export default function AppointmentDetail({ cita, onClose, onStatusChange }) {
         </div>
 
         <div>
-          <label className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">Forma de pago</label>
+          <label className="label mb-1.5 block">Forma de pago</label>
           <div className="grid grid-cols-3 gap-2">
             {FORMAS_PAGO.map((opt) => (
               <button
@@ -248,7 +248,7 @@ export default function AppointmentDetail({ cita, onClose, onStatusChange }) {
         <Avatar name={patientFullName(paciente)} size="md" />
         <div className="min-w-0 flex-1">
           <p className="truncate text-[15px] font-semibold text-ink">{patientFullName(paciente)}</p>
-          <p className="text-[12.5px] text-ink-muted">Ver ficha del paciente</p>
+          <p className="text-[14px] text-ink-muted">Ver ficha del paciente</p>
         </div>
         <StatusBadge status={cita.estado} />
       </button>
@@ -260,7 +260,7 @@ export default function AppointmentDetail({ cita, onClose, onStatusChange }) {
               <Calendar size={16} strokeWidth={1.8} />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-[11.5px] text-ink-faint">Fecha y hora</p>
+              <p className="text-[13px] text-ink-faint">Fecha y hora</p>
               <p className="truncate text-[14px] font-medium text-ink">
                 {formatLongDate(cita.fecha)} · {cita.horaInicio} – {cita.horaFin}
               </p>
@@ -268,7 +268,7 @@ export default function AppointmentDetail({ cita, onClose, onStatusChange }) {
             {puedeReprogramar && (
               <button
                 onClick={abrirEdicionFecha}
-                className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[12.5px] font-medium text-sage-700 hover:bg-sage-50"
+                className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[14px] font-medium text-sage-700 hover:bg-sage-50"
               >
                 <Pencil size={13} strokeWidth={1.8} />
                 Cambiar
@@ -281,7 +281,7 @@ export default function AppointmentDetail({ cita, onClose, onStatusChange }) {
 
       {editandoFecha && (
         <div className="mt-3 rounded-2xl border border-line bg-canvas-sunken/40 p-3">
-          <p className="mb-2 text-[12.5px] font-medium text-ink-muted">Elige la nueva fecha y hora</p>
+          <p className="mb-2 text-[14px] font-medium text-ink-muted">Elige la nueva fecha y hora</p>
           <DateStrip selected={editFecha} onSelect={(iso) => { setEditFecha(iso); setEditHora(null); }} daysBefore={0} daysAfter={30} />
           <div className="mt-3 px-1">
             <TimeSlotPicker
@@ -309,13 +309,13 @@ export default function AppointmentDetail({ cita, onClose, onStatusChange }) {
       )}
 
       <div className="mt-4">
-        <label className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">Notas de la sesión</label>
+        <label className="label mb-1.5 block">Notas de la sesión</label>
         <textarea
           value={nota}
           onChange={(e) => setNota(e.target.value)}
           placeholder="Sin notas todavía…"
           rows={3}
-          className="w-full resize-none rounded-xl border border-line bg-canvas-sunken/60 p-3 text-[13.5px] text-ink placeholder:text-ink-faint focus:border-sage-300 focus:bg-white"
+          className="field h-auto resize-none py-3"
         />
         {nota !== notaGuardada && (
           <Button variant="secondary" size="sm" className="mt-2" disabled={savingNota} onClick={guardarNota}>

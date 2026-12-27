@@ -14,7 +14,7 @@ export default function PatientCard({ patient }) {
   return (
     <button
       onClick={() => navigate(`/admin/pacientes/${patient.id}`)}
-      className="flex w-full items-center gap-3.5 rounded-2xl border border-line bg-white p-3.5 text-left transition-[transform,box-shadow] duration-150 ease-out active:scale-[0.985] hover:shadow-soft"
+      className="flex w-full items-center gap-3.5 glass-soft rounded-3xl p-3.5 text-left glass-press"
     >
       <Avatar name={patientFullName(patient)} size="md" />
       <div className="min-w-0 flex-1">

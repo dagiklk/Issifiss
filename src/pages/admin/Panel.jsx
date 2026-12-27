@@ -13,6 +13,7 @@ import {
   relativeDayLabel,
   toISODate,
 } from "../../utils/dateHelpers.js";
+import { CountUp } from "../../components/fx/Motion.jsx";
 import Avatar from "../../components/admin/ui/Avatar.jsx";
 import StatusBadge from "../../components/admin/ui/StatusBadge.jsx";
 import Card from "../../components/admin/ui/Card.jsx";
@@ -23,12 +24,12 @@ import EmptyState from "../../components/admin/ui/EmptyState.jsx";
 
 function StatTile({ label, value, icon: Icon }) {
   return (
-    <Card className="flex-1 p-4">
-      <div className="flex items-center gap-2 text-ink-faint">
-        <Icon size={15} strokeWidth={1.8} />
-        <span className="text-[11.5px] font-medium">{label}</span>
+    <Card className="min-w-0 flex-1 p-4 lg:p-6">
+      <div className="flex items-center gap-2 text-sage-700">
+        <Icon size={15} strokeWidth={1.8} className="hidden shrink-0 sm:block" />
+        <span className="truncate text-[13px] font-medium text-ink-muted">{label}</span>
       </div>
-      <p className="mt-1.5 text-[24px] font-semibold tracking-display text-ink">{value}</p>
+      <p className="mt-1 text-[34px] font-light tracking-display text-ink lg:text-[44px]"><CountUp value={value} /></p>
     </Card>
   );
 }
@@ -37,12 +38,12 @@ function QuickAction({ icon: Icon, label, onClick }) {
   return (
     <button
       onClick={onClick}
-      className="flex flex-1 flex-col items-center gap-2 rounded-2xl border border-line bg-white py-4 transition-[transform,box-shadow] duration-150 ease-out active:scale-95 hover:shadow-soft"
+      className="flex flex-1 flex-col items-center gap-2 glass-soft glass-press rounded-3xl py-5"
     >
-      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-sage-50 text-sage-700">
+      <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sage-100 text-sage-700">
         <Icon size={18} strokeWidth={1.9} />
       </span>
-      <span className="text-[12.5px] font-medium text-ink">{label}</span>
+      <span className="text-[14px] font-semibold text-ink">{label}</span>
     </button>
   );
 }
@@ -93,60 +94,60 @@ export default function Panel() {
   return (
     <div className="mx-auto max-w-5xl pb-8">
       <div className="px-4 pt-[max(1.25rem,env(safe-area-inset-top))] lg:px-8 lg:pt-8">
-        <p className="text-[13.5px] font-medium text-sage-600">{greetingForHour()}, {name}</p>
-        <h1 className="mt-0.5 font-display text-[26px] font-semibold tracking-display text-ink lg:text-[30px]">
+        <p className="text-[15px] font-semibold text-sage-700">{greetingForHour()}, {name}</p>
+        <h1 className="mt-0.5 font-display text-[32px] font-light tracking-display leading-tight text-ink lg:text-[46px]">
           {formatLongDate(today)}
         </h1>
       </div>
 
       {/* Next appointment */}
       <div className="mt-5 px-4 lg:px-8">
-        <p className="mb-2 text-[12.5px] font-medium uppercase tracking-eyebrow text-ink-faint">
+        <p className="mb-2 label">
           {sinCitasHoy && proximaGlobal ? "Hoy no hay citas · tu próxima cita es" : "Tu próxima cita"}
         </p>
         {next ? (
           <button
             onClick={() => setOpenCita(next)}
-            className="flex w-full items-center gap-4 rounded-3xl bg-ink p-5 text-left shadow-raised transition-transform duration-150 ease-out active:scale-[0.985]"
+            className="flex w-full items-center gap-4 glass-tint glass-press rounded-4xl p-6 text-left lg:p-8"
           >
             <Avatar name={patientFullName(next.paciente)} size="lg" />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[17px] font-semibold text-white">{patientFullName(next.paciente)}</p>
-              <p className="mt-0.5 text-[13.5px] text-white/60">{next.tratamiento?.nombre}</p>
+              <p className="truncate text-[22px] font-semibold tracking-display text-white lg:text-[26px]">{patientFullName(next.paciente)}</p>
+              <p className="mt-0.5 text-[14px] text-white/85">{next.tratamiento?.nombre}</p>
               <div className="mt-2.5 flex items-center gap-2">
-                <span className="rounded-full bg-white/10 px-2.5 py-1 text-[12.5px] font-semibold tabular-nums text-white">
+                <span className="rounded-full bg-white/20 px-2.5 py-1 text-[14px] font-semibold tabular-nums text-white">
                   {next.horaInicio}
                 </span>
-                <StatusBadge status={next.estado} className="bg-white/10 text-white [&>span]:bg-white" />
+                <StatusBadge status={next.estado} claro />
               </div>
             </div>
-            <ChevronRight size={20} className="shrink-0 text-white/50" />
+            <ChevronRight size={20} className="shrink-0 text-white/85" />
           </button>
         ) : sinCitasHoy && proximaGlobal ? (
           <button
             onClick={() => setOpenCita(proximaGlobal)}
-            className="flex w-full items-center gap-4 rounded-3xl bg-ink p-5 text-left shadow-raised transition-transform duration-150 ease-out active:scale-[0.985]"
+            className="flex w-full items-center gap-4 glass-tint glass-press rounded-4xl p-6 text-left lg:p-8"
           >
             <Avatar name={patientFullName(proximaGlobal.paciente)} size="lg" />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[17px] font-semibold text-white">{patientFullName(proximaGlobal.paciente)}</p>
+              <p className="truncate text-[22px] font-semibold tracking-display text-white lg:text-[26px]">{patientFullName(proximaGlobal.paciente)}</p>
               {proximaGlobal.tratamiento?.nombre && (
-                <p className="mt-0.5 text-[13.5px] text-white/60">{proximaGlobal.tratamiento.nombre}</p>
+                <p className="mt-0.5 text-[14px] text-white/85">{proximaGlobal.tratamiento.nombre}</p>
               )}
               <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-white/10 px-2.5 py-1 text-[12.5px] font-semibold capitalize text-white">
+                <span className="rounded-full bg-white/20 px-2.5 py-1 text-[14px] font-semibold capitalize text-white">
                   {relativeDayLabel(proximaGlobal.fecha)}
                 </span>
-                <span className="rounded-full bg-white/10 px-2.5 py-1 text-[12.5px] font-semibold tabular-nums text-white">
+                <span className="rounded-full bg-white/20 px-2.5 py-1 text-[14px] font-semibold tabular-nums text-white">
                   {proximaGlobal.horaInicio}
                 </span>
-                <StatusBadge status={proximaGlobal.estado} className="bg-white/10 text-white [&>span]:bg-white" />
+                <StatusBadge status={proximaGlobal.estado} claro />
               </div>
             </div>
-            <ChevronRight size={20} className="shrink-0 text-white/50" />
+            <ChevronRight size={20} className="shrink-0 text-white/85" />
           </button>
         ) : (
-          <Card className="p-5">
+          <Card className="p-6">
             <EmptyState
               icon={CalendarCheck}
               title={sinCitasHoy ? "Hoy no hay citas" : "Sin más citas hoy"}
@@ -161,7 +162,7 @@ export default function Panel() {
       <div className="mt-5 flex gap-3 px-4 lg:px-8">
         <StatTile label="Citas hoy" value={todays.length} icon={Sparkles} />
         <StatTile label="Pacientes" value={pacientesHoy} icon={Users2} />
-        <StatTile label="Huecos libres" value={libresHoy} icon={Clock3} />
+        <StatTile label="Huecos" value={libresHoy} icon={Clock3} />
       </div>
 
       {/* Quick actions */}
@@ -173,26 +174,27 @@ export default function Panel() {
 
       <div className="mt-6 grid grid-cols-1 gap-3 px-4 lg:grid-cols-2 lg:px-8">
         {/* Weekly overview */}
-        <Card className="p-5">
-          <p className="mb-4 text-[13px] font-semibold text-ink">Resumen semanal</p>
-          <div className="flex items-end justify-between gap-2" style={{ height: 96 }}>
-            {weekCounts.map(({ day, count }) => (
+        <Card className="p-6">
+          <p className="mb-4 text-[17px] font-semibold tracking-display text-ink">Resumen semanal</p>
+          <div className="flex items-end justify-between gap-2" style={{ height: 190 }}>
+            {weekCounts.map(({ day, count }, i) => (
               <div key={day.toISOString()} className="flex flex-1 flex-col items-center gap-2">
-                <div className="flex h-16 w-full items-end justify-center">
+                <div className="flex h-[136px] w-full flex-col items-center justify-end gap-1.5">
+                  <span className="text-[13px] font-semibold tabular-nums text-ink">{count || ""}</span>
                   <div
-                    className="w-5 rounded-full bg-sage-500/80 transition-[height] duration-500 ease-out"
-                    style={{ height: `${Math.max((count / maxCount) * 100, count > 0 ? 12 : 4)}%` }}
+                    className={"bar-grow w-full max-w-[34px] rounded-xl transition-[height] duration-700 ease-out " + (toISODate(day) === today ? "bg-gradient-to-t from-sage-700 to-sage-500" : count ? "bg-sage-300" : "bg-ink/[0.08]")}
+                    style={{ height: `${count ? Math.max((count / maxCount) * 80, 10) : 4}%`, animationDelay: `${i * 60}ms` }}
                   />
                 </div>
-                <span className="text-[10.5px] font-medium text-ink-faint">{formatWeekdayShort(day)}</span>
+                <span className="text-[14px] font-medium text-ink-muted">{formatWeekdayShort(day)}</span>
               </div>
             ))}
           </div>
         </Card>
 
         {/* Recent activity */}
-        <Card className="p-5">
-          <p className="mb-3 text-[13px] font-semibold text-ink">Actividad reciente</p>
+        <Card className="p-6">
+          <p className="mb-3 text-[17px] font-semibold tracking-display text-ink">Actividad reciente</p>
           {actividad.length === 0 ? (
             <p className="py-6 text-center text-[13px] text-ink-faint">Aún no hay sesiones completadas hoy.</p>
           ) : (

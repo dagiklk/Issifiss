@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import clsx from "clsx";
 import { supabase } from "../lib/supabaseClient";
 import { horaEnMadrid, isPastSlot, toISODate, zonedTimeToUtc } from "../utils/dateHelpers.js";
+import { Skeleton } from "./admin/ui/Skeleton.jsx";
 import { minutosDesde, seSolapaConOcupadas } from "../lib/clinicData.js";
 
 // Genera los slots de "hora_inicio" a "hora_fin" en intervalos de "duracionMin".. 
@@ -97,11 +98,15 @@ export default function SelectorHorario({ fecha, servicio, horaSeleccionada, onS
   }, [fecha?.getTime(), servicio?.id, servicio?.duracion_minutos]);
 
   if (cargando) {
-    return <p className="py-4 text-center text-[13.5px] text-ink-faint">Buscando horarios disponibles…</p>;
+    return (
+      <div role="status" aria-label="Buscando horarios" className="grid grid-cols-4 gap-2 sm:grid-cols-5">
+        {Array.from({ length: 10 }, (_, i) => <Skeleton key={i} className="h-12 rounded-2xl" />)}
+      </div>
+    );
   }
 
   if (slots.length === 0) {
-    return <p className="py-4 text-center text-[13.5px] text-ink-faint">No hay horarios disponibles ese día.</p>;
+    return <p className="py-4 text-center text-[14px] text-ink-faint">Ese día no hay horas libres. Prueba con otro.</p>;
   }
 
   const morning = slots.filter((h) => h < "14:00");
@@ -110,7 +115,7 @@ export default function SelectorHorario({ fecha, servicio, horaSeleccionada, onS
   const Group = ({ title, items }) =>
     items.length > 0 && (
       <div className="mb-4">
-        <p className="mb-2.5 text-[12.5px] font-medium uppercase tracking-eyebrow text-ink-faint">{title}</p>
+        <p className="mb-2.5 label">{title}</p>
         <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
           {items.map((hora) => {
             const ocupado = seSolapaConOcupadas(ocupados, hora, servicio.duracion_minutos);
@@ -123,11 +128,11 @@ export default function SelectorHorario({ fecha, servicio, horaSeleccionada, onS
                 disabled={ocupado || pasado}
                 onClick={() => onSelect(hora)}
                 className={clsx(
-                  "h-11 rounded-xl text-[13.5px] font-medium tabular-nums transition-all duration-150 ease-out active:scale-95",
+                  "h-12 rounded-2xl text-[15px] font-medium tabular-nums transition-all duration-150 ease-out active:scale-95",
                   ocupado && "cursor-not-allowed bg-canvas-sunken text-ink-faint line-through",
-                  pasado && "cursor-not-allowed bg-ink/10 text-ink-faint/70",
-                  !ocupado && !pasado && seleccionado && "bg-ink text-white shadow-soft",
-                  !ocupado && !pasado && !seleccionado && "border border-line bg-white text-ink hover:border-sage-300 hover:bg-sage-50/50"
+                  pasado && "cursor-not-allowed bg-ink/[0.05] text-ink-faint/70",
+                  !ocupado && !pasado && seleccionado && "bg-gradient-to-b from-sage-600 to-sage-700 text-white shadow-soft",
+                  !ocupado && !pasado && !seleccionado && "glass-soft text-ink hover:border-sage-300 hover:bg-sage-50/50"
                 )}
               >
                 {hora}

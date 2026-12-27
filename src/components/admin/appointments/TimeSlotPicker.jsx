@@ -20,7 +20,7 @@ export default function TimeSlotPicker({ fecha, duracionMin, value, onChange, ex
   const Group = ({ title, items }) =>
     items.length > 0 && (
       <div className="mb-5">
-        <p className="mb-2.5 text-[12.5px] font-medium uppercase tracking-eyebrow text-ink-faint">{title}</p>
+        <p className="mb-2.5 label">{title}</p>
         <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
           {items.map((hora) => {
             const taken = seSolapaConOcupadas(ocupadas, hora, duracion);
@@ -32,11 +32,11 @@ export default function TimeSlotPicker({ fecha, duracionMin, value, onChange, ex
                 disabled={taken || pasado}
                 onClick={() => onChange(hora)}
                 className={clsx(
-                  "h-11 rounded-xl text-[13.5px] font-medium tabular-nums transition-all duration-150 ease-out active:scale-95",
+                  "h-12 rounded-2xl text-[15px] font-medium tabular-nums transition-all duration-150 ease-out active:scale-95",
                   taken && "cursor-not-allowed bg-canvas-sunken text-ink-faint line-through",
-                  pasado && "cursor-not-allowed bg-ink/10 text-ink-faint/70",
-                  !taken && !pasado && active && "bg-ink text-white shadow-soft",
-                  !taken && !pasado && !active && "border border-line bg-white text-ink hover:border-sage-300 hover:bg-sage-50/50"
+                  pasado && "cursor-not-allowed bg-ink/[0.05] text-ink-faint/70",
+                  !taken && !pasado && active && "bg-gradient-to-b from-sage-600 to-sage-700 text-white shadow-soft",
+                  !taken && !pasado && !active && "glass-soft text-ink hover:border-sage-300 hover:bg-sage-50/50"
                 )}
               >
                 {hora}

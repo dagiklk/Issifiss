@@ -28,14 +28,14 @@ export default function DateStrip({ selected, onSelect, daysBefore = 10, daysAft
             ref={active ? activeRef : null}
             onClick={() => onSelect(iso)}
             className={clsx(
-              "flex w-[52px] shrink-0 flex-col items-center gap-1 rounded-2xl py-2.5 transition-all duration-150 ease-out active:scale-95",
-              active ? "bg-ink text-white shadow-soft" : "bg-white text-ink border border-line hover:border-line-strong"
+              "flex w-[58px] shrink-0 flex-col items-center gap-0.5 rounded-[20px] py-3 transition-all duration-150 ease-out active:scale-95",
+              active ? "bg-gradient-to-b from-sage-600 to-sage-700 text-white shadow-soft" : "glass-soft text-ink hover:bg-white"
             )}
           >
-            <span className={clsx("text-[10.5px] font-medium uppercase tracking-eyebrow", active ? "text-white/70" : "text-ink-faint")}>
+            <span className={clsx("text-[13px] font-medium ", active ? "text-white/85" : "text-ink-muted")}>
               {formatWeekdayShort(day)}
             </span>
-            <span className={clsx("text-[16px] font-semibold tabular-nums", isToday(day) && !active && "text-sage-600")}>
+            <span className={clsx("text-[19px] font-semibold tabular-nums", isToday(day) && !active && "text-sage-700")}>
               {day.getDate()}
             </span>
             <span className={clsx("h-1 w-1 rounded-full", hasCitas ? (active ? "bg-white" : "bg-sage-500") : "bg-transparent")} />

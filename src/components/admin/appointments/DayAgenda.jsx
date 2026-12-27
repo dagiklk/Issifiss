@@ -36,7 +36,7 @@ export default function DayAgenda({ fecha, onOpenCita, onNewAt, isToday, nowHHmm
           <button
             key={row.hora}
             onClick={() => onNewAt(fecha, row.hora)}
-            className="group flex w-full items-center gap-3 rounded-2xl border border-dashed border-line-strong bg-transparent p-3.5 text-left transition-colors duration-150 hover:border-sage-300 hover:bg-sage-50/40 active:scale-[0.985]"
+            className="group flex w-full items-center gap-3 rounded-2xl border border-dashed border-sage-500/50 bg-transparent p-3.5 text-left transition-colors duration-150 hover:border-sage-300 hover:bg-sage-50/40 active:scale-[0.985]"
           >
             <span className="min-w-[64px] text-[14.5px] font-semibold tabular-nums text-ink-faint">{row.hora}</span>
             <span className="flex flex-1 items-center gap-1.5 text-[13px] text-ink-faint group-hover:text-sage-700">
