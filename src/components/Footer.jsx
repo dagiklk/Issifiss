@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import IconoInstagram from "./IconoInstagram.jsx";
 import { CLINICA } from "../lib/clinica.js";
@@ -6,6 +7,11 @@ import logo from "../assets/logo.webp";
 const enlace = "transition-colors hover:text-ink";
 
 export default function Footer() {
+  // Al cargar, no al publicar: la portada se guarda ya pintada y, si no, el
+  // año se quedaría en el del último despliegue.
+  const [anio, setAnio] = useState("");
+  useEffect(() => setAnio(new Date().getFullYear()), []);
+
   return (
     <footer className="mt-10 px-3 pb-3 lg:px-6 lg:pb-6">
       <div className="glass-soft mx-auto max-w-6xl rounded-4xl px-6 py-9 lg:px-10">
@@ -38,7 +44,7 @@ export default function Footer() {
             <Link to="/terminos" className={enlace}>Términos y condiciones</Link>
           </nav>
         </div>
-        <p className="mt-8 border-t border-line pt-5 text-[13px] text-ink-faint">© {new Date().getFullYear()} issifiss Fisioterapia</p>
+        <p className="mt-8 border-t border-line pt-5 text-[13px] text-ink-faint">© {anio} issifiss Fisioterapia</p>
       </div>
     </footer>
   );
