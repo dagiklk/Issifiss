@@ -8,15 +8,15 @@ const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
 // ser "onboarding@resend.dev" y solo llegará a la cuenta con la que te registraste.
 const RESEND_FROM = Deno.env.get("RESEND_FROM") ?? "issifiss <onboarding@resend.dev>";
 
-export async function enviarEmail(opts: { to: string[]; subject: string; html: string }) {
+export async function enviarEmail(opts: { to: string[]; subject: string; html: string }): Promise<boolean> {
   const to = opts.to.filter(Boolean);
   if (to.length === 0) {
     console.error("Email sin destinatario (¿falta configurar EMAIL_FISIO?).");
-    return;
+    return false;
   }
   if (!RESEND_API_KEY) {
     console.error("RESEND_API_KEY no está configurada: no se envía el email.");
-    return;
+    return false;
   }
 
   try {
@@ -32,10 +32,12 @@ export async function enviarEmail(opts: { to: string[]; subject: string; html: s
     if (!respuesta.ok) {
       console.error("Resend devolvió un error:", await respuesta.text());
     }
+    return respuesta.ok;
   } catch (err) {
     // Un fallo al enviar el email nunca debe romper la operación que lo dispara
     // (la cita ya está guardada/cancelada en la base de datos).
     console.error("No se pudo enviar el email:", err);
+    return false;
   }
 }
 

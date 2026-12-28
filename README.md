@@ -183,7 +183,7 @@ supabase/
   schema_ocultar_token_confirmacion.sql  El enlace de confirmación no se lee desde la web
   schema_seguridad.sql                 Permisos mínimos y límite de intentos
   schema_auditoria.sql                 Datos de facturación privados y crear_factura() más estricta
-  schema_antibots.sql                  Topes de reservas y huella de conexión
+  schema_antibots.sql                  Topes, huella de conexión y código por email
   functions/crear-cita/                Valida disponibilidad, crea/reutiliza paciente y cita
   functions/cancelar-cita/             Busca y cancela una cita por token
   functions/notificar-confirmacion/    Avisa al paciente cuando el fisio confirma su cita
@@ -217,13 +217,16 @@ Se ejecutan solas en GitHub al subir a `main` o `develop` (`.github/workflows/ci
 `npm run build` también escribe las páginas públicas ya pintadas, `robots.txt`,
 `sitemap.xml` y `404.html` (`scripts/prerender.mjs`). **Al añadir una ruta** hay que
 ponerla en `src/App.jsx`, en `src/lib/seo.js` y en `rewrites` de `vercel.json`; si no,
-dará 404. Al estrenar dominio, define `VITE_SITE_URL` en Vercel.
+dará 404. Al estrenar dominio, sigue `docs/PONER_EN_MARCHA_EL_DOMINIO.md`.
 
 ### Protección contra reservas masivas
 
 Los topes están al principio de `supabase/functions/crear-cita/index.ts` (por conexión, por
 contacto y en total). Además, cada reserva exige resolver un reto de un solo uso
 (`_shared/reto.ts`) y se rechazan emails de dominios que no existen (`_shared/contacto.ts`).
+
+El código de 6 cifras por email está programado pero apagado hasta que haya dominio con
+correo: se enciende con el secreto `CORREO_ACTIVO=si` (`docs/PONER_EN_MARCHA_EL_DOMINIO.md`).
 
 ## 9. Pendiente / próximos pasos
 

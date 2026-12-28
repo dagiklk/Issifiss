@@ -59,6 +59,7 @@ export async function resolver(reto, dificultad) {
 export async function prepararPrueba(url, cabeceras) {
   const r = await fetch(url, { headers: cabeceras });
   if (!r.ok) throw new Error("No se pudo preparar la reserva");
-  const { reto, dificultad } = await r.json();
-  return { ...(await resolver(reto, dificultad)), pedidoEn: Date.now() };
+  const { reto, dificultad, correo } = await r.json();
+  // "correo": la reserva se confirma con un código enviado al email.
+  return { ...(await resolver(reto, dificultad)), correo: Boolean(correo), pedidoEn: Date.now() };
 }

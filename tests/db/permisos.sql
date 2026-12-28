@@ -34,6 +34,9 @@ insert into pruebas (quien, que, sql, esperado) values
   ('anon', 'emitir facturas', $q$select crear_factura('30000000-0000-0000-0000-00000000000b', 'bizum', '1X')$q$, 'ERROR'),
   ('anon', 'vaciar el límite de intentos', $q$select permitir_intento('k', 1, 1)$q$, 'ERROR'),
   ('anon', 'leer la huella de conexión de las citas', 'select origen from citas', 'ERROR'),
+  ('anon', 'leer reservas a la espera de código', 'select count(*) from verificaciones', 'ERROR'),
+  ('anon', 'comprobar códigos saltándose el límite', $q$select comprobar_codigo('40000000-0000-0000-0000-000000000001', 'x')$q$, 'ERROR'),
+  ('b', 'leer reservas a la espera de código', 'select count(*) from verificaciones', 'ERROR'),
   ('b', 'ver solo su ficha', 'select string_agg(nombre, $$,$$) from pacientes', 'Ana'),
   ('b', 'ver solo sus citas', 'select count(id) from citas', '2'),
   ('b', 'ver la cita de otra persona por su id', $q$select count(id) from citas where id = '30000000-0000-0000-0000-00000000000c'$q$, '0'),
@@ -101,3 +104,39 @@ begin
   if (select count(*) from citas where origen is not null) <> 1 then raise exception 'no se borran las huellas antiguas'; end if;
 end $$;
 select 'ok    límite de intentos';
+
+-- Código por email: la hora queda guardada, no se puede adivinar ni reutilizar.
+do $$
+declare
+  a uuid := '40000000-0000-0000-0000-000000000001';
+  b uuid := '40000000-0000-0000-0000-000000000002';
+  t timestamptz := now() + interval '10 days';
+  antes int := (select count(*) from franjas_ocupadas);
+  r jsonb;
+begin
+  if not retener_hueco(a, 'bueno', '{"email":"x@x.es","nombre":"X"}', t, t + interval '1 hour', 10) then raise exception 'no retiene un hueco libre'; end if;
+  if (select count(*) from franjas_ocupadas) <> antes + 1 then raise exception 'la hora retenida no sale ocupada'; end if;
+  if retener_hueco(b, 'c', '{}', t + interval '30 minutes', t + interval '90 minutes', 10) then raise exception 'dos personas retienen la misma hora'; end if;
+  for i in 1..4 loop
+    r := comprobar_codigo(a, 'malo');
+    if r ->> 'estado' <> 'mal' or (r ->> 'quedan')::int <> 5 - i then raise exception 'intento %: %', i, r; end if;
+  end loop;
+  if comprobar_codigo(a, 'malo') ->> 'estado' <> 'caducada' then raise exception 'permite más de 5 intentos'; end if;
+  if comprobar_codigo(a, 'bueno') ->> 'estado' <> 'caducada' then raise exception 'vale tras 5 fallos'; end if;
+  if (select count(*) from franjas_ocupadas) <> antes then raise exception 'no libera la hora'; end if;
+
+  perform retener_hueco(b, 'bueno', '{"email":"x@x.es","nombre":"X"}', t, t + interval '1 hour', 10);
+  if renovar_codigo(b, 'dos', 10) ->> 'email' <> 'x@x.es' or renovar_codigo(b, 'tres', 10) ->> 'estado' <> 'bien' then raise exception 'no renueva'; end if;
+  if renovar_codigo(b, 'cuatro', 10) ->> 'estado' <> 'limite' then raise exception 'reenvía sin límite'; end if;
+  if comprobar_codigo(b, 'dos') ->> 'estado' <> 'mal' then raise exception 'vale un código antiguo'; end if;
+  r := comprobar_codigo(b, 'tres');
+  if r ->> 'estado' <> 'bien' or r #>> '{datos,nombre}' <> 'X' then raise exception 'no acepta el bueno: %', r; end if;
+  if comprobar_codigo(b, 'tres') ->> 'estado' <> 'caducada' then raise exception 'el código se puede reutilizar'; end if;
+
+  perform retener_hueco(a, 'bueno', '{}', t, t + interval '1 hour', 10);
+  update verificaciones set caduca = now() - interval '1 second';
+  if comprobar_codigo(a, 'bueno') ->> 'estado' <> 'caducada' or (select count(*) from franjas_ocupadas) <> antes then raise exception 'no caduca'; end if;
+  perform permitir_intento('limpieza', 9, 1);
+  if exists (select 1 from verificaciones) then raise exception 'quedan datos personales caducados'; end if;
+end $$;
+select 'ok    código por email';

@@ -43,7 +43,7 @@ const sesion = (rol) => ({
 
 // rol: null (visitante), "cliente" o "admin". Devuelve la base de datos y las
 // peticiones hechas, para poder comprobar qué se ha enviado.
-export async function preparar(page, { rol = null, bd = datos(), caido = [], errores = [] } = {}) {
+export async function preparar(page, { rol = null, bd = datos(), caido = [], errores = [], correo = false } = {}) {
   let actual = rol;
   const peticiones = [];
   await page.clock.setFixedTime(AHORA);
@@ -77,7 +77,14 @@ export async function preparar(page, { rol = null, bd = datos(), caido = [], err
       bd.facturas.unshift(f);
       return responde(f);
     }
-    if (nombre === "crear-cita" && req.method() === "GET") return responde({ reto: "1.prueba.firma", dificultad: 8 });
+    if (nombre === "crear-cita" && req.method() === "GET") return responde({ reto: "1.prueba.firma", dificultad: 8, correo });
+    if (nombre === "crear-cita" && correo) {
+      if (!cuerpo.verificacion) return responde({ verificacion: { id: "v1", minutos: 10 } }, 202);
+      if (cuerpo.reenviar) return responde({ ok: true, minutos: 10 });
+      if (cuerpo.codigo === "000000") return responde({ error: "El código ha caducado. Vuelve a elegir la hora.", caducado: true }, 410);
+      if (cuerpo.codigo !== "123456") return responde({ error: "Código incorrecto. Te quedan 4 intentos." }, 400);
+      return responde({ cita: { id: "n", token_cancelacion: TOKEN }, cuenta: cuerpo.contrasena ? "creada" : null }, 201);
+    }
     if (nombre === "crear-cita") return responde({ cita: { id: "n", token_cancelacion: TOKEN } }, 201);
     if (nombre === "cancelar-cita") {
       const c = bd.citas.find((x) => x.token_cancelacion === (url.searchParams.get("token") ?? cuerpo.token));

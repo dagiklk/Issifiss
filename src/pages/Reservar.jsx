@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from "react";
+import CodigoEmail from "../components/CodigoEmail.jsx";
 import { prepararPrueba } from "../lib/reto.js";
 import { useLocation } from "react-router-dom";
 import clsx from "clsx";
@@ -164,9 +165,44 @@ export default function Reservar() {
   // La prueba antibots se resuelve en segundo plano mientras la persona escribe
   // sus datos, para que al confirmar no tenga que esperar.
   const pruebaRef = useRef(null);
+  const [conCorreo, setConCorreo] = useState(false);
+  const [verificacion, setVerificacion] = useState(null);
+  const [cuentaCreada, setCuentaCreada] = useState(null);
   useEffect(() => {
-    if (paso === 2 && !pruebaRef.current) pruebaRef.current = pedirPrueba().catch(() => null);
+    if (paso !== 2 || pruebaRef.current) return;
+    pruebaRef.current = pedirPrueba().catch(() => null);
+    pruebaRef.current.then((p) => p && setConCorreo(p.correo));
   }, [paso]);
+
+  async function enviarCodigo(cuerpo) {
+    try {
+      const r = await fetch(SUPABASE_FUNCTIONS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...verificacion.cabeceras },
+        body: JSON.stringify({ verificacion: verificacion.id, ...(cuerpo.codigo && { contrasena: datosPaciente.password || undefined }), ...cuerpo }),
+      });
+      return { ok: r.ok, ...(await r.json()) };
+    } catch {
+      return { ok: false, error: "No hemos podido conectar. Comprueba tu conexión y vuelve a intentarlo." };
+    }
+  }
+
+  async function codigoCorrecto({ cita, cuenta }) {
+    setCitaConfirmada(cita);
+    setCuentaCreada(cuenta);
+    setVerificacion(null);
+    setPaso(3);
+    // La cita ya está hecha: si no se pudiera entrar, solo tendrá que iniciar sesión.
+    if (cuenta === "creada") login(datosPaciente.email.trim().toLowerCase(), datosPaciente.password).catch(() => {});
+  }
+
+  function dejarCodigo(elegirHora) {
+    setVerificacion(null);
+    if (elegirHora) {
+      setHoraSeleccionada(null);
+      setPaso(1);
+    }
+  }
 
   async function handleLoginInline(e) {
     e.preventDefault();
@@ -208,6 +244,7 @@ export default function Reservar() {
       return;
     }
     pruebaRef.current = null; // cada prueba sirve para una sola reserva
+    setConCorreo(prueba.correo);
 
     let accessToken = clienteLogueado ? session.access_token : null;
     let cuentaPendiente = false;
@@ -216,7 +253,8 @@ export default function Reservar() {
     // paso, así la reserva ya queda ligada a ella y no tiene que volver a
     // rellenar sus datos la próxima vez. Si falla (p.ej. ya tenía cuenta con
     // ese email), no bloqueamos la reserva: seguimos como invitado.
-    if (!clienteLogueado && datosPaciente.password) {
+    // Con el correo en marcha, la cuenta la crea crear-cita al comprobar el código.
+    if (!clienteLogueado && datosPaciente.password && !prueba.correo) {
       try {
         const { session: nuevaSesion } = await signUp(datosPaciente.email.trim(), datosPaciente.password, {
           nombre: datosPaciente.nombre?.trim(),
@@ -262,6 +300,11 @@ export default function Reservar() {
         // "Continuar" otra vez sin fijarse, repetía la misma reserva fallida.
         if (respuesta.status === 409) setHoraSeleccionada(null);
         throw new Error(data.error || "No se pudo completar la reserva");
+      }
+
+      if (data.verificacion) {
+        setVerificacion({ ...data.verificacion, cabeceras: { Authorization: `Bearer ${accessToken || import.meta.env.VITE_SUPABASE_ANON_KEY}` } });
+        return;
       }
 
       setCitaConfirmada(data.cita);
@@ -360,7 +403,10 @@ export default function Reservar() {
             )}
 
             {/* Paso 2: datos del paciente */}
-            {paso === 2 && (
+            {paso === 2 && verificacion && (
+              <CodigoEmail email={clienteLogueado ? session.user.email : datosPaciente.email.trim()} minutos={verificacion.minutos} enviar={enviarCodigo} onListo={codigoCorrecto} onVolver={dejarCodigo} />
+            )}
+            {paso === 2 && !verificacion && (
               <>
                 <h1 className="mb-5 font-display text-[28px] font-semibold tracking-display text-ink">Tus datos</h1>
                 {clienteLogueado && datosPaciente.nombre && (
@@ -426,6 +472,7 @@ export default function Reservar() {
                   onSubmit={confirmarReserva}
                   enviando={enviando}
                   pedirPassword={!clienteLogueado}
+                  emailObligatorio={conCorreo && !clienteLogueado}
                 />
                 {errorReserva && <p className="mt-3 text-[13px] text-rose-600">{errorReserva}</p>}
                 <Button variant="secondary" block onClick={() => setPaso(1)} disabled={enviando} className="mt-3">
@@ -446,21 +493,30 @@ export default function Reservar() {
                 </p>
                 <div className="my-5 h-px w-full bg-line" />
                 <p className="text-[13px] text-ink-faint">
-                  Tu fisio la revisará y te avisaremos por email en cuanto quede confirmada.
+                  {conCorreo
+                    ? "Tu fisio la revisará y te avisaremos por email en cuanto quede confirmada."
+                    : "Tu fisio la revisará. En el enlace de abajo puedes ver si ya está confirmada."}
                 </p>
-                {datosPaciente.email && (
+                {conCorreo && datosPaciente.email && (
                   <p className="mt-2 text-[13px] text-ink-faint">
                     Te hemos enviado un email con el resumen de tu solicitud y el enlace para cancelarla.
                   </p>
                 )}
-                {!clienteLogueado && datosPaciente.password && (
+                {cuentaCreada && (
+                  <p className="mt-2 text-[13px] text-ink-faint">
+                    {cuentaCreada === "creada"
+                      ? "También hemos creado tu cuenta: en Mi cuenta puedes ver y cambiar tus citas."
+                      : "Ya tenías una cuenta con este email, así que no hemos cambiado tu contraseña."}
+                  </p>
+                )}
+                {!conCorreo && !clienteLogueado && datosPaciente.password && (
                   <p className="mt-2 text-[13px] text-ink-faint">
                     {cuentaPendienteConfirmacion
                       ? "Además, te hemos enviado un email para confirmar tu nueva cuenta: una vez confirmada, podrás iniciar sesión y ver tus citas en Mi cuenta."
                       : "Además, te hemos creado una cuenta con tu email: ya has iniciado sesión y puedes ver tus citas en Mi cuenta."}
                   </p>
                 )}
-                <p className="mt-2 text-[13px] text-ink-faint">Guarda este enlace por si necesitas cancelar tu cita:</p>
+                <p className="mt-2 text-[13px] text-ink-faint">Guarda este enlace para ver, cambiar o cancelar tu cita:</p>
                 <a
                   href={`${window.location.origin}/cancelar?token=${citaConfirmada.token_cancelacion}`}
                   className="mt-1.5 break-all text-[13px] font-medium text-sage-700"

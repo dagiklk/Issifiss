@@ -4,13 +4,15 @@ import Button from "./admin/ui/Button.jsx";
 const inputClass =
   "field";
 
-export default function FormularioPaciente({ datos, onChange, onSubmit, enviando, pedirPassword }) {
+export default function FormularioPaciente({ datos, onChange, onSubmit, enviando, pedirPassword, emailObligatorio }) {
   const [errores, setErrores] = useState({});
 
   function validar() {
     const nuevosErrores = {};
     if (!datos.nombre?.trim()) nuevosErrores.nombre = "Introduce tu nombre";
-    if (!datos.email?.trim() && !datos.telefono?.trim()) {
+    if (emailObligatorio && !datos.email?.trim()) {
+      nuevosErrores.email = "Escribe tu email: te enviaremos un código para confirmar la cita";
+    } else if (!datos.email?.trim() && !datos.telefono?.trim()) {
       nuevosErrores.contacto = "Indica un email o un teléfono de contacto";
     }
     // "pedirPassword" ofrece el campo, no lo obliga: Reservar.jsx ya trata la

@@ -163,6 +163,11 @@ export default function Privacidad() {
           a los datos clínicos (solo accesibles por el fisioterapeuta) y comunicaciones cifradas mediante
           HTTPS.
         </p>
+        <p>
+          Para evitar reservas automáticas guardamos, junto a cada cita pedida por internet, una huella cifrada de
+          la conexión (no la dirección IP) durante unos 30 días. Al reservar también comprobamos que el dominio de
+          tu email existe mediante una consulta a Cloudflare, sin enviarle tu dirección completa.
+        </p>
       </Seccion>
 
       <Seccion titulo="11. Cookies y almacenamiento local">

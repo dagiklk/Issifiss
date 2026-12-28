@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "test": "node --test \"tests/unit/*.test.js\" && TZ=America/New_York node --test \"tests/unit/*.test.js\"",
     "test:e2e": "playwright test",
-    "test:db": "bash tests/db/probar.sh"
+    "test:db": "bash tests/db/probar.sh",
+    "dominio": "node scripts/comprobar-dominio.mjs"
   },
   "dependencies": {
     "@fontsource-variable/onest": "^6.0.1",

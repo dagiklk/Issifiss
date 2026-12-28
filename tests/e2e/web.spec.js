@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { sha256 } from "../../src/lib/reto.js";
 import { preparar, TOKEN } from "./falso.js";
@@ -127,4 +128,68 @@ test("enlace de la cita: cancelar pide confirmación y un enlace falso no enseñ
   await page.goto("/cancelar?token=otro");
   await expect(page.getByText(/No se ha encontrado/)).toBeVisible();
   expect(bd.citas.find((c) => c.token_cancelacion === TOKEN).estado).toBe("pendiente");
+});
+
+async function hastaElCodigo(page) {
+  const { peticiones } = await preparar(page, { correo: true });
+  await page.goto("/reservar");
+  await page.getByRole("button", { name: /Fisioterapia Deportiva/ }).click();
+  await page.locator("button:has(span.tabular-nums)").filter({ hasText: "14" }).click();
+  await page.getByRole("button", { name: "11:00", exact: true }).click();
+  await page.getByLabel("Nombre completo").fill("Marta Ruiz");
+  await page.getByLabel("Teléfono").fill("600 000 000");
+  await page.getByRole("checkbox").check();
+  await expect.poll(() => peticiones.some((p) => p.metodo === "GET" && p.ruta.includes("crear-cita"))).toBe(true);
+  await page.waitForTimeout(300);
+  await page.getByRole("button", { name: "Confirmar reserva" }).click();
+  await expect(page.getByText("Escribe tu email: te enviaremos un código")).toBeVisible();
+  await page.getByLabel("Email").fill("marta@ejemplo.com");
+  await page.getByLabel("Crea una contraseña").fill("correcta1");
+  await page.getByRole("button", { name: "Confirmar reserva" }).click();
+  await expect(page.getByRole("heading", { name: "Mira tu correo" })).toBeVisible();
+  return peticiones;
+}
+
+test("con el correo en marcha: código mal, código bien y cuenta creada a la vez", async ({ page }) => {
+  const peticiones = await hastaElCodigo(page);
+  const envios = () => peticiones.filter((p) => p.metodo === "POST" && p.ruta.includes("crear-cita"));
+  expect(JSON.stringify(envios()[0].cuerpo)).not.toContain("correcta1");
+  await expect(page.getByLabel("Código de 6 cifras")).toBeFocused();
+  await page.keyboard.type("11 11-11x");
+  await expect(page.getByRole("alert")).toContainText("Te quedan 4 intentos");
+  await page.keyboard.type("123456");
+  await expect(page.getByRole("heading", { name: "Solicitud enviada" })).toBeVisible();
+  await expect(page.getByText("También hemos creado tu cuenta")).toBeVisible();
+  expect(envios().at(-1).cuerpo).toEqual({ verificacion: "v1", contrasena: "correcta1", codigo: "123456" });
+  expect(peticiones.some((p) => p.ruta.includes("/signup"))).toBe(false);
+});
+
+test("código caducado: se vuelve a elegir la hora sin perder los datos", async ({ page }) => {
+  await hastaElCodigo(page);
+  await page.getByLabel("Código de 6 cifras").fill("000000");
+  await page.getByRole("button", { name: "Elegir hora" }).click();
+  await page.getByRole("button", { name: "12:00", exact: true }).click();
+  await expect(page.getByLabel("Nombre completo")).toHaveValue("Marta Ruiz");
+});
+
+test("la pantalla del código es accesible", async ({ page }) => {
+  await hastaElCodigo(page);
+  await page.waitForTimeout(700);
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+  await page.screenshot({ path: `test-results/codigo-${test.info().project.name}.png` });
+});
+
+test("iniciar sesión a mitad de la reserva no borra lo elegido", async ({ page }) => {
+  await preparar(page);
+  await page.goto("/reservar");
+  await page.getByRole("button", { name: /Fisioterapia Deportiva/ }).click();
+  await page.locator("button:has(span.tabular-nums)").filter({ hasText: "14" }).click();
+  await page.getByRole("button", { name: "11:00", exact: true }).click();
+  await page.getByRole("button", { name: "Inicia sesión para reservar" }).click();
+  await page.locator('input[type="email"]').first().fill("ana@ejemplo.com");
+  await page.locator('input[type="password"]').first().fill("correcta1");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText(/Reservando como/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tus datos" })).toBeVisible();
 });

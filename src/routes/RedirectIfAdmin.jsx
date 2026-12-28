@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import PantallaCarga from "../components/PantallaCarga.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -13,12 +14,19 @@ import { useAuth } from "../context/AuthContext.jsx";
 export default function RedirectIfAdmin({ children, to = "/admin" }) {
   const { loading, isAdmin } = useAuth();
 
-  if (loading) {
-    return <PantallaCarga />;
-  }
+  // La pantalla de carga, solo al entrar. Si se inicia sesión con la página ya
+  // abierta (a mitad de una reserva), quitarla borraría todo lo elegido.
+  const [lista, setLista] = useState(false);
+  useEffect(() => {
+    if (!loading) setLista(true);
+  }, [loading]);
 
   if (isAdmin) {
     return <Navigate to={to} replace />;
+  }
+
+  if (loading && !lista) {
+    return <PantallaCarga />;
   }
 
   return children;
