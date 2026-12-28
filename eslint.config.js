@@ -23,6 +23,7 @@ export default [
       "no-unused-vars": ["error", { argsIgnorePattern: "^_", ignoreRestSiblings: true }],
       // El foco inicial en formularios de un solo propósito (entrar, buscar) es deseado.
       "jsx-a11y/no-autofocus": "off",
+      "jsx-a11y/label-has-associated-control": ["error", { assert: "either", depth: 4 }],
     },
   },
   { files: ["scripts/**", "tests/**", "*.config.js"], languageOptions: { globals: { ...globals.node, ...globals.browser } } },

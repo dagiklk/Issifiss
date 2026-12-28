@@ -6,13 +6,14 @@ import PageHeader from "../../components/admin/layout/PageHeader.jsx";
 import Tabs from "../../components/admin/ui/Tabs.jsx";
 import Button from "../../components/admin/ui/Button.jsx";
 import SearchInput from "../../components/admin/ui/SearchInput.jsx";
+import RevisarSolicitudes from "../../components/admin/appointments/RevisarSolicitudes.jsx";
 import Sheet from "../../components/admin/ui/Sheet.jsx";
 import EmptyState from "../../components/admin/ui/EmptyState.jsx";
 import AppointmentCard from "../../components/admin/appointments/AppointmentCard.jsx";
 import AppointmentDetail from "../../components/admin/appointments/AppointmentDetail.jsx";
 import { useAppointments } from "../../context/AppointmentsContext.jsx";
 import { capitalize, formatLongDate, toISODate } from "../../utils/dateHelpers.js";
-import { patientFullName } from "../../lib/clinicData.js";
+import { gruposSospechosos, patientFullName } from "../../lib/clinicData.js";
 
 const ESTADOS = [
   { value: "todas", label: "Todas" },
@@ -30,6 +31,8 @@ export default function Citas() {
   const [estado, setEstado] = useState("todas");
   const [query, setQuery] = useState("");
   const [openCita, setOpenCita] = useState(null);
+  const [revisar, setRevisar] = useState(null);
+  const sospechosos = useMemo(() => gruposSospechosos(citas), [citas]);
 
   const today = toISODate(new Date());
 
@@ -87,6 +90,19 @@ export default function Citas() {
         />
       </div>
 
+      {sospechosos.length > 0 && (
+        <div className="px-4 pb-3 lg:px-8">
+          {sospechosos.map((g) => (
+            <div key={g[0].origen} role="status" className="mb-2 flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-amber-50 p-4">
+              <p className="min-w-0 flex-1 text-[14.5px] leading-snug text-ink">
+                <strong className="font-semibold">{g.length} solicitudes sin confirmar vienen de la misma conexión.</strong> Comprueba que sean de verdad.
+              </p>
+              <Button variant="secondary" size="sm" onClick={() => setRevisar(g)}>Revisar</Button>
+            </div>
+          ))}
+        </div>
+      )}
+
       <div className="px-4 pb-3 lg:px-8">
         <SearchInput value={query} onChange={setQuery} placeholder="Buscar por paciente" />
       </div>
@@ -131,6 +147,10 @@ export default function Citas() {
 
       <Sheet open={!!openCita} onOpenChange={(v) => !v && setOpenCita(null)} title="Detalle de la cita">
         {openCita && <AppointmentDetail cita={openCita} onClose={() => setOpenCita(null)} onStatusChange={updateStatus} />}
+      </Sheet>
+
+      <Sheet open={!!revisar} onOpenChange={(v) => !v && setRevisar(null)} title="Solicitudes de la misma conexión" description="Marca las que quieras cancelar.">
+        {revisar && <RevisarSolicitudes citas={revisar} onListo={() => setRevisar(null)} />}
       </Sheet>
     </div>
   );

@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
+import { prepararPrueba } from "../lib/reto.js";
 import { useLocation } from "react-router-dom";
 import clsx from "clsx";
 import { CalendarDays, Clock3 } from "lucide-react";
@@ -20,6 +21,7 @@ import Card from "../components/admin/ui/Card.jsx";
 import Stepper from "../components/admin/ui/Stepper.jsx";
 
 const SUPABASE_FUNCTIONS_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/crear-cita`;
+const pedirPrueba = () => prepararPrueba(SUPABASE_FUNCTIONS_URL, { Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}` });
 const STEPS = ["Tratamiento", "Horario", "Tus datos", "Confirmación"];
 
 function proximosDias(cantidad = 21) {
@@ -159,6 +161,13 @@ export default function Reservar() {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [paso]);
 
+  // La prueba antibots se resuelve en segundo plano mientras la persona escribe
+  // sus datos, para que al confirmar no tenga que esperar.
+  const pruebaRef = useRef(null);
+  useEffect(() => {
+    if (paso === 2 && !pruebaRef.current) pruebaRef.current = pedirPrueba().catch(() => null);
+  }, [paso]);
+
   async function handleLoginInline(e) {
     e.preventDefault();
     setLoginError(null);
@@ -187,6 +196,18 @@ export default function Reservar() {
     // con setHours() alguien reservando desde otro huso horario vería "10:00"
     // en la confirmación pero la cita quedaría guardada a otra hora real.
     const fechaHoraInicio = zonedTimeToUtc(toISODate(fechaSeleccionada), horaSeleccionada);
+
+    // Si la prueba antibots falló o lleva más de 25 minutos hecha, se repite.
+    let prueba;
+    try {
+      prueba = await pruebaRef.current;
+      if (!prueba || Date.now() - prueba.pedidoEn > 25 * 60_000) prueba = await pedirPrueba();
+    } catch {
+      setErrorReserva("No hemos podido conectar. Comprueba tu conexión y vuelve a intentarlo.");
+      setEnviando(false);
+      return;
+    }
+    pruebaRef.current = null; // cada prueba sirve para una sola reserva
 
     let accessToken = clienteLogueado ? session.access_token : null;
     let cuentaPendiente = false;
@@ -228,6 +249,8 @@ export default function Reservar() {
           },
           consentimiento_rgpd: datosPaciente.consentimientoRGPD,
           notas: datosPaciente.notas,
+          prueba: { reto: prueba.reto, n: prueba.n },
+          web: datosPaciente.web || undefined,
         }),
       });
 

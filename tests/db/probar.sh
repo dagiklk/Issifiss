@@ -10,7 +10,7 @@ psql -qX -d postgres -c "drop database if exists issifiss_pruebas" -c "create da
 P="psql -qX -v ON_ERROR_STOP=1 -d issifiss_pruebas"
 $P -f tests/db/base.sql
 for f in schema schema_cuentas_clientes schema_ingresos schema_vincular_paciente_existente schema_franjas_atomico \
-  schema_confirmar_cita schema_facturas schema_ocultar_token_confirmacion schema_seguridad schema_auditoria schema_auditoria; do
+  schema_confirmar_cita schema_facturas schema_ocultar_token_confirmacion schema_seguridad schema_auditoria schema_auditoria schema_antibots schema_antibots; do
   $P -f "supabase/$f.sql" >/dev/null
 done
 $P -At -f tests/db/permisos.sql

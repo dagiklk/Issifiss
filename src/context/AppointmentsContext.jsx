@@ -26,7 +26,7 @@ const AppointmentsContext = createContext(null);
 // vez aplicada esa migración un "*" fallaría igualmente al no tener acceso
 // de columna a él.
 const CITA_SELECT =
-  "id, paciente_id, servicio_id, fecha_hora_inicio, fecha_hora_fin, estado, token_cancelacion, notas, creado_en, precio, pacientes(*), servicios(*)";
+  "id, paciente_id, servicio_id, fecha_hora_inicio, fecha_hora_fin, estado, token_cancelacion, notas, creado_en, precio, origen, pacientes(*), servicios(*)";
 const NOTIFICAR_CONFIRMACION_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/notificar-confirmacion`;
 
 // Se leen por páginas (leerTodo): con una sola petición, a partir de la fila
@@ -202,6 +202,16 @@ export function AppointmentsProvider({ children }) {
           }).catch((err) => console.error("No se pudo enviar el email de confirmación:", err));
         }
       }
+    },
+    [refreshCitas]
+  );
+
+  // Solo toca las que sigan pendientes: si una se confirmó mientras tanto, se queda.
+  const cancelarPendientes = useCallback(
+    async (ids) => {
+      const { error } = await supabase.from("citas").update({ estado: "cancelada" }).in("id", ids).eq("estado", "pendiente");
+      await refreshCitas();
+      if (error) throw error;
     },
     [refreshCitas]
   );
@@ -392,6 +402,7 @@ export function AppointmentsProvider({ children }) {
       loading,
       error,
       updateStatus,
+      cancelarPendientes,
       updateNotas,
       crearCita,
       reprogramarCita,
@@ -423,6 +434,7 @@ export function AppointmentsProvider({ children }) {
       loading,
       error,
       updateStatus,
+      cancelarPendientes,
       updateNotas,
       crearCita,
       reprogramarCita,

@@ -127,3 +127,22 @@ test("tras publicar una versión nueva, una pestaña vieja no se queda en blanco
   await page.locator('a[href="/admin/agenda"]:visible').first().click();
   await expect(page.getByRole("heading", { name: "Algo ha fallado" })).toBeVisible({ timeout: 15_000 });
 });
+
+test("solicitudes en masa desde la misma conexión: se avisa y se cancelan juntas", async ({ page }) => {
+  const bd = datos();
+  for (let i = 0; i < 5; i++) {
+    bd.pacientes.push({ ...bd.pacientes[0], id: `f${i}`, nombre: `Falso ${i}`, telefono: "611111111" });
+    bd.citas.push({ ...bd.citas[2], id: `f${i}`, paciente_id: `f${i}`, token_cancelacion: `f${i}`, origen: "misma", fecha_hora_inicio: `2027-01-1${3 + i}T15:00:00.000Z`, fecha_hora_fin: `2027-01-1${3 + i}T16:00:00.000Z` });
+  }
+  await preparar(page, { rol: "admin", bd });
+  await page.goto("/admin/citas");
+  await expect(page.getByText("5 solicitudes sin confirmar vienen de la misma conexión.")).toBeVisible();
+  await page.getByRole("button", { name: "Revisar" }).click();
+  await page.getByRole("button", { name: "Marcar todas" }).click();
+  await page.getByRole("checkbox", { name: /Falso 0/ }).uncheck();
+  await page.getByRole("button", { name: "Cancelar 4" }).click();
+  await expect.poll(() => bd.citas.filter((c) => c.estado === "cancelada").length).toBe(4);
+  expect(bd.citas.find((c) => c.id === "f0").estado).toBe("pendiente");
+  expect(bd.citas.find((c) => c.id === "c3").estado).toBe("pendiente");
+  await expect(page.getByText(/vienen de la misma conexión/)).toHaveCount(0);
+});

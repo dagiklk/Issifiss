@@ -77,6 +77,7 @@ export async function preparar(page, { rol = null, bd = datos(), caido = [], err
       bd.facturas.unshift(f);
       return responde(f);
     }
+    if (nombre === "crear-cita" && req.method() === "GET") return responde({ reto: "1.prueba.firma", dificultad: 8 });
     if (nombre === "crear-cita") return responde({ cita: { id: "n", token_cancelacion: TOKEN } }, 201);
     if (nombre === "cancelar-cita") {
       const c = bd.citas.find((x) => x.token_cancelacion === (url.searchParams.get("token") ?? cuerpo.token));
@@ -103,7 +104,11 @@ export async function preparar(page, { rol = null, bd = datos(), caido = [], err
       if (previa) Object.assign(previa, cuerpo);
       else tabla.push(nueva);
       filas = [previa ?? nueva];
-    } else if (req.method() === "PATCH") filas.forEach((x) => Object.assign(x, cuerpo));
+    } else if (req.method() === "PATCH") {
+      const ids = url.searchParams.get("id")?.match(/^in\.\((.+)\)$/)?.[1].split(",");
+      if (ids) filas = filas.filter((x) => ids.includes(x.id));
+      filas.forEach((x) => Object.assign(x, cuerpo));
+    }
     const total = filas.length;
     const orden = url.searchParams.get("order")?.split(",")[0].split(".");
     if (orden) filas = [...filas].sort((a, b) => (a[orden[0]] < b[orden[0]] ? -1 : 1) * (orden[1] === "desc" ? -1 : 1));

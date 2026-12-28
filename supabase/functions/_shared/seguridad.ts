@@ -3,6 +3,7 @@
 // Compartido por las Edge Functions públicas.
 // =====================================================================
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { redDe } from "./contacto.ts";
 
 /** Escapa texto del usuario antes de meterlo en el HTML de un email. */
 export function escaparHtml(valor: unknown): string {
@@ -68,7 +69,7 @@ export function encajaEnFranja(
 
 export const MAX_DIAS_ANTELACION = 90;
 
-async function huella(texto: string): Promise<string> {
+export async function huella(texto: string): Promise<string> {
   const sal = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
   const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${sal}|${texto}`));
   return Array.from(new Uint8Array(h), (b) => b.toString(16).padStart(2, "0")).join("");
@@ -94,11 +95,11 @@ export async function dentroDeLimites(db: SupabaseClient, limites: Limite[]): Pr
 }
 
 export function ipDe(req: Request): string {
-  return (
+  return redDe(
     req.headers.get("cf-connecting-ip") ??
     req.headers.get("x-real-ip") ??
     req.headers.get("x-forwarded-for")?.split(",")[0].trim() ??
-    "desconocida"
+    "desconocida",
   );
 }
 

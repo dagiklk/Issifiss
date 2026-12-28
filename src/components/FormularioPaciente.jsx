@@ -39,6 +39,11 @@ export default function FormularioPaciente({ datos, onChange, onSubmit, enviando
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      {/* Trampa para robots: una persona no lo ve ni llega con el teclado. */}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+        <label htmlFor="formulariopaciente-web">Deja este campo vacío</label>
+        <input id="formulariopaciente-web" type="text" name="web" tabIndex={-1} autoComplete="off" value={datos.web || ""} onChange={(e) => onChange({ ...datos, web: e.target.value })} />
+      </div>
       <div>
         <label htmlFor="formulariopaciente-nombre-completo" className="label mb-1.5 block">Nombre completo</label>
         <input id="formulariopaciente-nombre-completo" autoComplete="name" aria-invalid={Boolean(errores.nombre)} aria-describedby={errores.nombre ? "error-nombre" : undefined}

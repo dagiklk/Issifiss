@@ -33,6 +33,7 @@ insert into pruebas (quien, que, sql, esperado) values
   ('anon', 'cambiar precios', 'update servicios set precio = 0', 'ERROR'),
   ('anon', 'emitir facturas', $q$select crear_factura('30000000-0000-0000-0000-00000000000b', 'bizum', '1X')$q$, 'ERROR'),
   ('anon', 'vaciar el límite de intentos', $q$select permitir_intento('k', 1, 1)$q$, 'ERROR'),
+  ('anon', 'leer la huella de conexión de las citas', 'select origen from citas', 'ERROR'),
   ('b', 'ver solo su ficha', 'select string_agg(nombre, $$,$$) from pacientes', 'Ana'),
   ('b', 'ver solo sus citas', 'select count(id) from citas', '2'),
   ('b', 'ver la cita de otra persona por su id', $q$select count(id) from citas where id = '30000000-0000-0000-0000-00000000000c'$q$, '0'),
@@ -83,3 +84,20 @@ do $$ declare f int; begin
   select count(*) into f from resultado where obtenido is distinct from esperado;
   if f > 0 then raise exception '% pruebas de permisos han fallado', f; end if;
 end $$;
+
+-- Límite de intentos: deja pasar 3, corta el resto, no mezcla claves y olvida
+-- las huellas de conexión de hace más de un mes.
+update citas set origen = 'abc', creado_en = now() - interval '40 days' where id = '30000000-0000-0000-0000-00000000000b';
+update citas set origen = 'abc' where id = '30000000-0000-0000-0000-00000000000c';
+do $$
+declare
+  pasan int;
+begin
+  select count(*) filter (where permitir_intento('ataque', 3, 60)) into pasan from generate_series(1, 50);
+  if pasan <> 3 then raise exception 'el límite deja pasar % de 50', pasan; end if;
+  if not permitir_intento('otra', 3, 60) then raise exception 'un ataque bloquea a otra persona'; end if;
+  update intentos set momento = now() - interval '61 minutes';
+  if not permitir_intento('ataque', 3, 60) then raise exception 'el límite no caduca'; end if;
+  if (select count(*) from citas where origen is not null) <> 1 then raise exception 'no se borran las huellas antiguas'; end if;
+end $$;
+select 'ok    límite de intentos';

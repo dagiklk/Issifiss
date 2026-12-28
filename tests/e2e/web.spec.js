@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { sha256 } from "../../src/lib/reto.js";
 import { preparar, TOKEN } from "./falso.js";
 
 test("la portada y los textos legales llegan ya escritos en el HTML", async ({ request }) => {
@@ -95,15 +96,18 @@ test("reservar de principio a fin, en hora de Madrid", async ({ page }) => {
   await page.getByRole("button", { name: "11:00", exact: true }).click();
   await page.getByRole("button", { name: "Confirmar reserva" }).click();
   await expect(page.getByRole("alert").first()).toBeVisible();
-  expect(peticiones.some((p) => p.ruta.includes("crear-cita"))).toBe(false);
+  expect(peticiones.some((p) => p.metodo === "POST" && p.ruta.includes("crear-cita"))).toBe(false);
   await page.getByLabel("Nombre completo").fill("Ana Pérez");
   await page.getByLabel("Teléfono").fill("600 000 000");
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Confirmar reserva" }).click();
-  await expect.poll(() => peticiones.filter((p) => p.ruta.includes("crear-cita")).length).toBe(1);
-  const { cuerpo } = peticiones.find((p) => p.ruta.includes("crear-cita"));
+  await expect.poll(() => peticiones.filter((p) => p.metodo === "POST" && p.ruta.includes("crear-cita")).length).toBe(1);
+  const { cuerpo } = peticiones.find((p) => p.metodo === "POST" && p.ruta.includes("crear-cita"));
   expect(cuerpo.fecha_hora_inicio).toBe("2027-01-14T10:00:00.000Z");
   expect(cuerpo.consentimiento_rgpd).toBe(true);
+  expect(cuerpo.prueba.reto).toBe("1.prueba.firma");
+  expect(Math.clz32(sha256(`${cuerpo.prueba.reto}:${cuerpo.prueba.n}`)[0])).toBeGreaterThanOrEqual(8);
+  expect(cuerpo.web).toBeUndefined();
   expect(JSON.stringify(cuerpo)).not.toContain("precio");
 });
 

@@ -91,9 +91,22 @@ export function toUiCita(row) {
     notas: row.notas || "",
     tokenCancelacion: row.token_cancelacion,
     creadoEn: row.creado_en,
+    origen: row.origen || null,
     paciente: row.pacientes ? toUiPaciente(row.pacientes) : null,
     tratamiento: row.servicios ? toUiServicio(row.servicios) : null,
   };
+}
+
+// ---- Solicitudes sospechosas ----------------------------------------------
+// Varias citas sin confirmar pedidas desde la misma conexión. No tiene por qué
+// ser un ataque (el Wi-Fi del gimnasio es una sola conexión): solo se avisa.
+export function gruposSospechosos(citas, ahora = Date.now(), minimo = 3) {
+  const porOrigen = new Map();
+  for (const c of citas) {
+    if (c.estado !== "pendiente" || !c.origen || Date.parse(`${c.fecha}T${c.horaFin}`) < ahora - 86_400_000) continue;
+    porOrigen.set(c.origen, [...(porOrigen.get(c.origen) || []), c]);
+  }
+  return [...porOrigen.values()].filter((g) => g.length >= minimo).sort((a, b) => b.length - a.length);
 }
 
 // ---- Availability slots ---------------------------------------------------

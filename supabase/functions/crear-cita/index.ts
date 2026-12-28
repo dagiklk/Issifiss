@@ -28,7 +28,9 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { corsHeaders, enviarEmail, jsonResponse } from "../_shared/resend.ts";
-import { dentroDeLimites, emailValido, encajaEnFranja, escaparHtml, esUuid, ipDe, MAX_DIAS_ANTELACION, MENSAJE_LIMITE, nombreValido, telefonoValido } from "../_shared/seguridad.ts";
+import { dentroDeLimites, emailValido, encajaEnFranja, escaparHtml, esUuid, huella, ipDe, MAX_DIAS_ANTELACION, MENSAJE_LIMITE, nombreValido, telefonoValido } from "../_shared/seguridad.ts";
+import { dominioRecibeCorreo, emailCanonico, esDesechable, telefonoCanonico } from "../_shared/contacto.ts";
+import { comprobarReto, crearReto, DIFICULTAD } from "../_shared/reto.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -42,6 +44,17 @@ const SITE_URL = (Deno.env.get("SITE_URL") ?? "http://localhost:5173").replace(/
 // UTC — si no, una cita a primera/última hora puede caer en el día
 // equivocado según la época del año (CET/CEST).
 const TZ = "Europe/Madrid";
+
+// Topes contra reservas masivas. Una clínica da unas 10 citas al día y nadie
+// normal pide más de dos o tres seguidas. El Wi-Fi del gimnasio es una sola
+// conexión para muchos pacientes: por eso el tope por conexión no es más bajo.
+const MAX_CITAS_CONEXION_HORA = 4;
+const MAX_CITAS_CONEXION_DIA = 8;
+const MAX_CITAS_CONTACTO_DIA = 4;
+const MAX_CITAS_WEB_HORA = 15; // entre todos: frena un ataque desde muchas IP
+const MAX_CITAS_WEB_DIA = 40;
+const MAX_SIN_CONFIRMAR = 4; // por paciente, a la vez
+const MENSAJE_PAUSA = "Ahora mismo no podemos aceptar más reservas online. Llámanos al 655 65 87 57 y te damos cita.";
 
 // Cliente con permisos de administrador — solo vive dentro de la Edge Function
 const supabaseAdmin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
@@ -152,12 +165,22 @@ interface CrearCitaPayload {
   };
   consentimiento_rgpd: boolean;
   notas?: string;
+  prueba?: { reto: string; n: number };
+  web?: string; // campo trampa: invisible en el formulario
 }
 
 serve(async (req: Request) => {
   // Preflight CORS
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
+  }
+
+  // Reto antibots que el navegador resuelve mientras se rellena el formulario.
+  if (req.method === "GET") {
+    if (!(await dentroDeLimites(supabaseAdmin, [{ tipo: "reto-ip", valor: ipDe(req), max: 60, minutos: 60 }]))) {
+      return jsonResponse({ error: MENSAJE_LIMITE }, 429);
+    }
+    return jsonResponse({ reto: await crearReto(SERVICE_ROLE_KEY), dificultad: DIFICULTAD }, 200);
   }
 
   if (req.method !== "POST") {
@@ -191,16 +214,25 @@ serve(async (req: Request) => {
       return jsonResponse({ error: "Debes aceptar el consentimiento de tratamiento de datos" }, 400);
     }
 
-    // ---- Límite de intentos ----
-    // Sin esto, un script podía llenar la agenda entera o usar los avisos por
-    // email para bombardear a un tercero.
+    // ---- Límite de intentos (los que fallan también cuentan) ----
+    const ip = ipDe(req);
     if (
       !(await dentroDeLimites(supabaseAdmin, [
-        { tipo: "reservar-ip", valor: ipDe(req), max: 8, minutos: 60 },
-        { tipo: "reservar-contacto", valor: email ?? telefono!, max: 5, minutos: 24 * 60 },
+        { tipo: "reservar-ip", valor: ip, max: 15, minutos: 60 },
       ]))
     ) {
       return jsonResponse({ error: MENSAJE_LIMITE }, 429);
+    }
+
+    // ---- ¿Es una persona? ----
+    // El campo trampa no se ve en la página: solo lo rellena un robot.
+    const retoId = payload.web ? null : await comprobarReto(payload.prueba, SERVICE_ROLE_KEY);
+    if (!retoId || !(await dentroDeLimites(supabaseAdmin, [{ tipo: "reto", valor: retoId, max: 1, minutos: 60 }]))) {
+      console.warn("Reserva rechazada: no ha pasado la prueba antibots");
+      return jsonResponse({ error: "No hemos podido comprobar la reserva. Recarga la página y vuelve a intentarlo.", codigo: "prueba" }, 403);
+    }
+    if (email && (esDesechable(email) || !(await dominioRecibeCorreo(email)))) {
+      return jsonResponse({ error: "Ese email no puede recibir correo. Revísalo o deja solo tu teléfono." }, 400);
     }
 
     // ---- 1. Obtener el servicio para conocer su duración ----
@@ -286,6 +318,30 @@ serve(async (req: Request) => {
         const u = userData.user;
         emailAutenticadoVerificado = u.email_confirmed_at && u.confirmation_sent_at ? (u.email ?? null) : null;
       }
+    }
+
+    // ---- Topes de citas ----
+    // Justo antes de guardar nada: un hueco ocupado o un dato mal escrito no
+    // gastan el cupo. El tope general no afecta a cuentas con email verificado.
+    const topes = [
+      { tipo: "cita-ip-hora", valor: ip, max: MAX_CITAS_CONEXION_HORA, minutos: 60 },
+      { tipo: "cita-ip-dia", valor: ip, max: MAX_CITAS_CONEXION_DIA, minutos: 24 * 60 },
+      ...(email ? [{ tipo: "cita-email", valor: emailCanonico(email), max: MAX_CITAS_CONTACTO_DIA, minutos: 24 * 60 }] : []),
+      ...(telefono ? [{ tipo: "cita-telefono", valor: telefonoCanonico(telefono), max: MAX_CITAS_CONTACTO_DIA, minutos: 24 * 60 }] : []),
+    ];
+    if (!(await dentroDeLimites(supabaseAdmin, topes))) {
+      console.warn("Reserva rechazada: tope por conexión o contacto");
+      return jsonResponse({ error: "Has pedido varias citas seguidas. Para más, llámanos al 655 65 87 57." }, 429);
+    }
+    if (
+      !emailAutenticadoVerificado &&
+      !(await dentroDeLimites(supabaseAdmin, [
+        { tipo: "cita-web-hora", valor: "todas", max: MAX_CITAS_WEB_HORA, minutos: 60 },
+        { tipo: "cita-web-dia", valor: "todas", max: MAX_CITAS_WEB_DIA, minutos: 24 * 60 },
+      ]))
+    ) {
+      console.error("RESERVAS EN PAUSA: se ha superado el tope general. Posible ataque.");
+      return jsonResponse({ error: MENSAJE_PAUSA }, 503);
     }
 
     let pacienteId: string;
@@ -390,6 +446,17 @@ serve(async (req: Request) => {
       }
     }
 
+    // Un mismo paciente no puede acumular solicitudes sin confirmar.
+    const { count: sinConfirmar } = await supabaseAdmin
+      .from("citas")
+      .select("id", { count: "exact", head: true })
+      .eq("paciente_id", pacienteId)
+      .eq("estado", "pendiente")
+      .gt("fecha_hora_inicio", new Date().toISOString());
+    if ((sinConfirmar ?? 0) >= MAX_SIN_CONFIRMAR) {
+      return jsonResponse({ error: "Ya tienes varias citas pendientes de confirmar. Espera a que las revisemos o llámanos." }, 429);
+    }
+
     // ---- 5. Insertar la cita ----
     // Si dos peticiones llegan a la vez para el mismo hueco, la constraint
     // "no_solapamiento_citas" de Postgres rechazará la segunda automáticamente.
@@ -403,6 +470,7 @@ serve(async (req: Request) => {
         estado: "pendiente",
         precio: servicio.precio,
         notas,
+        origen: (await huella(`origen|${ip}`)).slice(0, 16),
       })
       .select("id, token_cancelacion, token_confirmacion, fecha_hora_inicio, fecha_hora_fin, estado")
       .single();
