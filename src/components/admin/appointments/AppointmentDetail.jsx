@@ -185,8 +185,8 @@ export default function AppointmentDetail({ cita, onClose, onStatusChange }) {
         </div>
 
         <div>
-          <label className="label mb-1.5 block">DNI/NIF del cliente</label>
-          <input
+          <label htmlFor="appointmentdetail-dni-nif-del-cliente" className="label mb-1.5 block">DNI/NIF del cliente</label>
+          <input id="appointmentdetail-dni-nif-del-cliente"
             className="field"
             value={dni}
             onChange={(e) => setDni(e.target.value.toUpperCase())}
@@ -196,12 +196,13 @@ export default function AppointmentDetail({ cita, onClose, onStatusChange }) {
         </div>
 
         <div>
-          <label className="label mb-1.5 block">Forma de pago</label>
-          <div className="grid grid-cols-3 gap-2">
+          <p id="forma-pago" className="label mb-1.5">Forma de pago</p>
+          <div role="group" aria-labelledby="forma-pago" className="grid grid-cols-3 gap-2">
             {FORMAS_PAGO.map((opt) => (
               <button
                 key={opt.value}
                 type="button"
+                aria-pressed={formaPago === opt.value}
                 onClick={() => setFormaPago(opt.value)}
                 className={clsx(
                   "h-11 rounded-xl border text-[13px] font-medium transition-colors duration-150",
@@ -316,8 +317,8 @@ export default function AppointmentDetail({ cita, onClose, onStatusChange }) {
       )}
 
       <div className="mt-4">
-        <label className="label mb-1.5 block">Notas de la sesión</label>
-        <textarea
+        <label htmlFor="appointmentdetail-notas-de-la-sesion" className="label mb-1.5 block">Notas de la sesión</label>
+        <textarea id="appointmentdetail-notas-de-la-sesion"
           value={nota}
           onChange={(e) => setNota(e.target.value)}
           placeholder="Sin notas todavía…"

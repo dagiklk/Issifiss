@@ -28,7 +28,7 @@ export default function Home() {
   return (
     <div className="site-app page-in min-h-dvh">
       <Navbar />
-      <main>
+      <main id="contenido">
         <Hero />
         <ComoFunciona />
         <Servicios servicios={servicios} esDestacado={esDestacado} />

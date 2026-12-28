@@ -2,6 +2,8 @@
 // values from the live Supabase tables (servicios, pacientes, citas,
 // disponibilidad) — nothing in this file is mock/local data.
 
+import { fechaEnMadrid, horaEnMadrid } from "../utils/dateHelpers.js";
+
 // ---- Patients -----------------------------------------------------------
 // "pacientes" only stores a single "nombre" field (no separate surname),
 // so every helper that used to split nombre/apellidos works off that.
@@ -69,10 +71,6 @@ export function toUiServicio(row) {
 function pad(n) {
   return String(n).padStart(2, "0");
 }
-function hhmm(date) {
-  return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
 export function toUiCita(row) {
   if (!row) return null;
   const inicio = new Date(row.fecha_hora_inicio);
@@ -81,9 +79,10 @@ export function toUiCita(row) {
     id: row.id,
     pacienteId: row.paciente_id,
     servicioId: row.servicio_id,
-    fecha: `${inicio.getFullYear()}-${pad(inicio.getMonth() + 1)}-${pad(inicio.getDate())}`,
-    horaInicio: hhmm(inicio),
-    horaFin: hhmm(fin),
+    // Hora de la clínica, no la del dispositivo: igual que al guardarla.
+    fecha: fechaEnMadrid(inicio),
+    horaInicio: horaEnMadrid(inicio),
+    horaFin: horaEnMadrid(fin),
     duracionMin: Math.round((fin.getTime() - inicio.getTime()) / 60000),
     estado: row.estado,
     // Precio cobrado en el momento de la reserva — no el precio actual del

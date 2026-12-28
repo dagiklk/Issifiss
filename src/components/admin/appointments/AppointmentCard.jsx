@@ -11,7 +11,7 @@ const DOT = {
 };
 
 export default function AppointmentCard({ cita, onClick, compact }) {
-  const { paciente, tratamiento, horaInicio, horaFin, estado } = cita;
+  const { paciente, tratamiento, horaInicio, estado } = cita;
   const cancelled = estado === "cancelada";
 
   return (

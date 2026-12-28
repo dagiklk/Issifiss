@@ -68,7 +68,7 @@ export default function Citas() {
       <PageHeader
         title="Citas"
         actions={
-          <Button variant="accent" size="sm" onClick={() => navigate("/admin/citas/nueva")}>
+          <Button variant="accent" size="sm" aria-label="Nueva cita" onClick={() => navigate("/admin/citas/nueva")}>
             <Plus size={15} strokeWidth={2.4} className="-ml-0.5" />
             <span className="hidden sm:inline">Nueva cita</span>
           </Button>

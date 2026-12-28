@@ -38,7 +38,7 @@ export default function ServicioCard({ servicio, seleccionado = false, destacado
           </span>
         )}
       </div>
-      <h3 className="mt-1 text-[17px] font-semibold leading-snug tracking-display text-ink">{servicio.nombre}</h3>
+      <h2 className="mt-1 text-[17px] font-semibold leading-snug tracking-display text-ink">{servicio.nombre}</h2>
       {servicio.descripcion && <p className="text-[14px] leading-relaxed text-ink-muted">{servicio.descripcion}</p>}
       <div className="mt-auto flex w-full items-baseline pt-2 justify-between">
         {servicio.precio != null && (

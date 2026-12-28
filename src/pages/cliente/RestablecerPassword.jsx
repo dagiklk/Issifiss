@@ -45,7 +45,7 @@ export default function RestablecerPassword() {
   return (
     <div className="site-app min-h-dvh page-in">
       <Navbar />
-      <div className="mx-auto flex max-w-md flex-col px-3 py-10 lg:py-16">
+      <main id="contenido" className="mx-auto flex max-w-md flex-col px-3 py-10 lg:py-16">
         <Card className="rounded-4xl p-7 lg:p-9">
           {loading ? (
             <p className="text-center text-[14px] text-ink-faint">Comprobando el enlace…</p>
@@ -69,8 +69,8 @@ export default function RestablecerPassword() {
               <h1 className="font-display text-[26px] font-semibold tracking-display text-ink">Elige una nueva contraseña</h1>
               <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
                 <div>
-                  <label className="label mb-1.5 block">Nueva contraseña</label>
-                  <input
+                  <label htmlFor="restablecerpassword-nueva-contrasena" className="label mb-1.5 block">Nueva contraseña</label>
+                  <input id="restablecerpassword-nueva-contrasena" autoComplete="new-password"
                     className={inputClass}
                     type="password"
                     placeholder="Mínimo 8 caracteres"
@@ -80,15 +80,15 @@ export default function RestablecerPassword() {
                   />
                 </div>
                 <div>
-                  <label className="label mb-1.5 block">Confirmar contraseña</label>
-                  <input
+                  <label htmlFor="restablecerpassword-confirmar-contrasena" className="label mb-1.5 block">Confirmar contraseña</label>
+                  <input id="restablecerpassword-confirmar-contrasena" autoComplete="new-password"
                     className={inputClass}
                     type="password"
                     value={passwords.confirmar}
                     onChange={(e) => setPasswords((p) => ({ ...p, confirmar: e.target.value }))}
                   />
                 </div>
-                {error && <p className="text-[14px] text-rose-600">{error}</p>}
+                {error && <p role="alert" className="text-[14px] text-rose-600">{error}</p>}
                 <Button type="submit" variant="accent" block disabled={cargando} className="mt-1">
                   {cargando ? "Guardando…" : "Guardar contraseña"}
                 </Button>
@@ -101,7 +101,7 @@ export default function RestablecerPassword() {
             </>
           )}
         </Card>
-      </div>
+      </main>
       <Footer />
     </div>
   );

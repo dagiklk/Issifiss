@@ -68,8 +68,9 @@ export function AuthProvider({ children }) {
       .then(({ data, error }) => {
         if (!active) return;
         setIsAdmin(!error && data === true);
-        setCheckingAdmin(false);
-      });
+      })
+      .catch(() => active && setIsAdmin(false))
+      .finally(() => active && setCheckingAdmin(false));
     return () => {
       active = false;
     };

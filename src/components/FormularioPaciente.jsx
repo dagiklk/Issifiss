@@ -40,32 +40,32 @@ export default function FormularioPaciente({ datos, onChange, onSubmit, enviando
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div>
-        <label className="label mb-1.5 block">Nombre completo</label>
-        <input
+        <label htmlFor="formulariopaciente-nombre-completo" className="label mb-1.5 block">Nombre completo</label>
+        <input id="formulariopaciente-nombre-completo" autoComplete="name" aria-invalid={Boolean(errores.nombre)} aria-describedby={errores.nombre ? "error-nombre" : undefined}
           className={inputClass}
           type="text"
           placeholder="Tu nombre y apellidos"
           value={datos.nombre || ""}
           onChange={(e) => onChange({ ...datos, nombre: e.target.value })}
         />
-        {errores.nombre && <p className="mt-1.5 text-[14px] text-rose-600">{errores.nombre}</p>}
+        {errores.nombre && <p id="error-nombre" role="alert" className="mt-1.5 text-[14px] text-rose-600">{errores.nombre}</p>}
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
-          <label className="label mb-1.5 block">Email</label>
-          <input
+          <label htmlFor="formulariopaciente-email" className="label mb-1.5 block">Email</label>
+          <input id="formulariopaciente-email" autoComplete="email" aria-invalid={Boolean(errores.email)} aria-describedby={errores.email ? "error-email" : undefined}
             className={inputClass}
             type="email"
             placeholder="tucorreo@ejemplo.com"
             value={datos.email || ""}
             onChange={(e) => onChange({ ...datos, email: e.target.value })}
           />
-          {errores.email && <p className="mt-1.5 text-[14px] text-rose-600">{errores.email}</p>}
+          {errores.email && <p id="error-email" role="alert" className="mt-1.5 text-[14px] text-rose-600">{errores.email}</p>}
         </div>
         <div>
-          <label className="label mb-1.5 block">Teléfono</label>
-          <input
+          <label htmlFor="formulariopaciente-telefono" className="label mb-1.5 block">Teléfono</label>
+          <input id="formulariopaciente-telefono" autoComplete="tel" aria-invalid={Boolean(errores.contacto)} aria-describedby={errores.contacto ? "error-contacto" : undefined}
             className={inputClass}
             type="tel"
             placeholder="600 000 000"
@@ -74,12 +74,12 @@ export default function FormularioPaciente({ datos, onChange, onSubmit, enviando
           />
         </div>
       </div>
-      {errores.contacto && <p className="text-[14px] text-rose-600">{errores.contacto}</p>}
+      {errores.contacto && <p id="error-contacto" role="alert" className="text-[14px] text-rose-600">{errores.contacto}</p>}
 
       {pedirPassword && (
         <div>
-          <label className="label mb-1.5 block">Crea una contraseña</label>
-          <input
+          <label htmlFor="formulariopaciente-crea-una-contrasena" className="label mb-1.5 block">Crea una contraseña</label>
+          <input id="formulariopaciente-crea-una-contrasena" autoComplete="new-password" aria-invalid={Boolean(errores.password)} aria-describedby={errores.password ? "error-password" : undefined}
             className={inputClass}
             type="password"
             placeholder="Mínimo 8 caracteres"
@@ -89,13 +89,13 @@ export default function FormularioPaciente({ datos, onChange, onSubmit, enviando
           <p className="mt-1.5 text-[14px] text-ink-faint">
             Así te creamos una cuenta y no tendrás que rellenar tus datos la próxima vez.
           </p>
-          {errores.password && <p className="mt-1.5 text-[14px] text-rose-600">{errores.password}</p>}
+          {errores.password && <p id="error-password" role="alert" className="mt-1.5 text-[14px] text-rose-600">{errores.password}</p>}
         </div>
       )}
 
       <div>
-        <label className="label mb-1.5 block">Motivo de consulta (opcional)</label>
-        <textarea
+        <label htmlFor="formulariopaciente-motivo-de-consulta-opcional" className="label mb-1.5 block">Motivo de consulta (opcional)</label>
+        <textarea id="formulariopaciente-motivo-de-consulta-opcional"
           className={`${inputClass} h-auto resize-none py-2.5`}
           rows={3}
           placeholder="Cuéntanos brevemente qué te ocurre"
@@ -114,17 +114,17 @@ export default function FormularioPaciente({ datos, onChange, onSubmit, enviando
           />
           <span className="text-[13px] leading-relaxed text-ink-muted">
             Acepto el tratamiento de mis datos personales y de salud según la{" "}
-            <a href="/privacidad" className="font-medium text-sage-700 underline underline-offset-2">
+            <a href="/privacidad" target="_blank" rel="noreferrer" className="font-medium text-sage-700 underline underline-offset-2">
               política de privacidad
             </a>{" "}
             y los{" "}
-            <a href="/terminos" className="font-medium text-sage-700 underline underline-offset-2">
+            <a href="/terminos" target="_blank" rel="noreferrer" className="font-medium text-sage-700 underline underline-offset-2">
               términos y condiciones
             </a>
             .
           </span>
         </label>
-        {errores.consentimiento && <p className="mt-1.5 text-[14px] text-rose-600">{errores.consentimiento}</p>}
+        {errores.consentimiento && <p id="error-consentimiento" role="alert" className="mt-1.5 text-[14px] text-rose-600">{errores.consentimiento}</p>}
       </div>
 
       <Button type="submit" variant="accent" block disabled={enviando}>

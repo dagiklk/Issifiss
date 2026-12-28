@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
+import { errorAcceso } from "../../lib/errorAcceso.js";
 import { useAuth } from "../../context/AuthContext.jsx";
 import Card from "../../components/admin/ui/Card.jsx";
 import Button from "../../components/admin/ui/Button.jsx";
@@ -59,13 +60,13 @@ export default function Login() {
       // La redirección la dispara el efecto de arriba en cuanto el
       // contexto confirma sesión + admin.
     } catch (err) {
-      setError("Email o contraseña incorrectos");
+      setError(errorAcceso(err));
       setCargando(false);
     }
   }
 
   return (
-    <div className="site-app flex min-h-dvh flex-col items-center justify-center bg-canvas px-4 py-10">
+    <main id="contenido" className="site-app flex min-h-dvh flex-col items-center justify-center bg-canvas px-4 py-10">
       <div className="w-full max-w-md">
         {/* Esta pantalla no lleva Navbar (es aparte, para el equipo): sin
             esto no había ningún enlace de vuelta a la web — quien aterrizara
@@ -88,8 +89,8 @@ export default function Login() {
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div>
-              <label className="label mb-1.5 block">Email</label>
-              <input
+              <label htmlFor="login-email" className="label mb-1.5 block">Email</label>
+              <input id="login-email" autoComplete="email"
                 className={inputClass}
                 type="email"
                 value={email}
@@ -99,8 +100,8 @@ export default function Login() {
               />
             </div>
             <div>
-              <label className="label mb-1.5 block">Contraseña</label>
-              <input
+              <label htmlFor="login-contrasena" className="label mb-1.5 block">Contraseña</label>
+              <input id="login-contrasena" autoComplete="current-password"
                 className={inputClass}
                 type="password"
                 value={password}
@@ -108,7 +109,7 @@ export default function Login() {
                 placeholder="••••••••"
               />
             </div>
-            {error && <p className="text-[14px] text-rose-600">{error}</p>}
+            {error && <p role="alert" className="text-[14px] text-rose-600">{error}</p>}
             <Button type="submit" variant="accent" block disabled={cargando} className="mt-1">
               {cargando ? "Entrando…" : "Entrar"}
             </Button>
@@ -122,6 +123,6 @@ export default function Login() {
           </p>
         </Card>
       </div>
-    </div>
+    </main>
   );
 }

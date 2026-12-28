@@ -2,17 +2,23 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Download, ExternalLink, Share2 } from "lucide-react";
 import Button from "../ui/Button.jsx";
+import { useAppointments } from "../../../context/AppointmentsContext.jsx";
 import { abrirFactura, compartirFactura, descargarFactura, puedeCompartirArchivos } from "../../../lib/factura.js";
 
 // Ver, descargar o compartir una factura ya emitida, tantas veces como haga
 // falta: el PDF se rehace con los datos guardados al emitirla.
 export default function FacturaAcciones({ factura, compacto }) {
+  const { emisor } = useAppointments();
   const [ocupado, setOcupado] = useState(false);
 
   async function hacer(accion) {
+    if (!emisor) {
+      toast.error("Faltan tus datos de facturación. Rellénalos en Ajustes.");
+      return;
+    }
     setOcupado(true);
     try {
-      await accion(factura);
+      await accion(factura, emisor);
     } catch {
       toast.error("No se pudo preparar el PDF. Comprueba tu conexión y vuelve a intentarlo.");
     } finally {

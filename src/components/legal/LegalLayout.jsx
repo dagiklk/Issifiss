@@ -24,11 +24,11 @@ export default function LegalLayout({ titulo, children }) {
   return (
     <div className="site-app min-h-dvh page-in">
       <Navbar />
-      <div className="mx-auto max-w-3xl px-4 py-12 lg:px-8 lg:py-16">
+      <main id="contenido" className="mx-auto max-w-3xl px-4 py-12 lg:px-8 lg:py-16">
         <h1 className="font-display text-[40px] font-light tracking-display text-ink sm:text-[54px]">{titulo}</h1>
-        <p className="mt-2 text-[13px] text-ink-faint">Última actualización: septiembre de 2026</p>
+        <p className="mt-2 text-[13px] text-ink-faint">Última actualización: diciembre de 2026</p>
         <div className="glass-soft mt-8 flex flex-col gap-8 rounded-4xl p-6 sm:p-10">{children}</div>
-      </div>
+      </main>
       <Footer />
     </div>
   );

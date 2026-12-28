@@ -1,22 +1,22 @@
 // Acciones sobre una factura ya emitida (una fila de la tabla "facturas").
 // El generador de PDF pesa mucho: solo se descarga al usarlo.
-async function crearPdf(factura) {
+async function crearPdf(factura, emisor) {
   const { crearFacturaPdf } = await import("./facturaPdf.js");
-  return crearFacturaPdf(factura);
+  return crearFacturaPdf(factura, emisor);
 }
 
 const nombreArchivo = (factura) => `Factura_${factura.numero}.pdf`;
 
-export async function descargarFactura(factura) {
-  (await crearPdf(factura)).save(nombreArchivo(factura));
+export async function descargarFactura(factura, emisor) {
+  (await crearPdf(factura, emisor)).save(nombreArchivo(factura));
 }
 
-export async function abrirFactura(factura) {
+export async function abrirFactura(factura, emisor) {
   // La pestaña se abre en el propio toque: si se espera a tener el PDF, el
   // navegador la bloquea como ventana emergente.
   const pestana = window.open("", "_blank");
   try {
-    const doc = await crearPdf(factura);
+    const doc = await crearPdf(factura, emisor);
     if (!pestana) {
       doc.save(nombreArchivo(factura));
       return;
@@ -38,8 +38,8 @@ export function puedeCompartirArchivos() {
   }
 }
 
-export async function compartirFactura(factura) {
-  const doc = await crearPdf(factura);
+export async function compartirFactura(factura, emisor) {
+  const doc = await crearPdf(factura, emisor);
   const archivo = new File([doc.output("blob")], nombreArchivo(factura), { type: "application/pdf" });
   try {
     await navigator.share({ files: [archivo], title: `Factura ${factura.numero}` });

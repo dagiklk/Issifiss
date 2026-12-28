@@ -110,8 +110,8 @@ export default function Privacidad() {
             <strong>Vercel</strong> (alojamiento del sitio web).
           </li>
           <li>
-            <strong>Google Fonts</strong> (carga de tipografías del sitio web; puede implicar una conexión
-            técnica con servidores de Google).
+            <strong>Google Maps</strong> (solo si pulsas para ver el mapa de la página de inicio: en ese momento tu
+            navegador se conecta con Google, que puede usar sus propias cookies).
           </li>
         </ul>
       </Seccion>

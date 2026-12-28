@@ -17,6 +17,11 @@ export function horaEnMadrid(fecha) {
   }).format(fecha);
 }
 
+// "yyyy-MM-dd" del día que es en la clínica en ese instante.
+export function fechaEnMadrid(fecha) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(fecha);
+}
+
 export function capitalize(str) {
   if (!str) return str;
   return str.charAt(0).toUpperCase() + str.slice(1);
@@ -145,13 +150,4 @@ export function zonedTimeToUtc(fechaISO, horaHHMM, timeZone = "Europe/Madrid") {
   resultado = new Date(resultado.getTime() + (guess.getTime() - mostrado2));
 
   return resultado;
-}
-
-export function calcAge(fechaNacimientoISO) {
-  const dob = parseISO(fechaNacimientoISO);
-  const today = new Date();
-  let age = today.getFullYear() - dob.getFullYear();
-  const m = today.getMonth() - dob.getMonth();
-  if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
-  return age;
 }

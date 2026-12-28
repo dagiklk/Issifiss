@@ -254,7 +254,7 @@ export default function Reservar() {
   return (
     <div className="site-app min-h-dvh page-in">
       <Navbar />
-      <div className="mx-auto max-w-3xl px-3 py-8 lg:px-8 lg:py-12">
+      <main id="contenido" className="mx-auto max-w-3xl px-3 py-8 lg:px-8 lg:py-12">
         <Card className="overflow-hidden rounded-4xl pt-6 lg:pt-8">
           {paso < 3 && <Stepper steps={STEPS} current={paso} />}
 
@@ -448,7 +448,7 @@ export default function Reservar() {
             )}
           </div>
         </Card>
-      </div>
+      </main>
       <Footer />
     </div>
   );

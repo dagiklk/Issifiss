@@ -1,4 +1,5 @@
 import LegalLayout, { Seccion, Placeholder } from "../../components/legal/LegalLayout.jsx";
+import { CLINICA } from "../../lib/clinica.js";
 
 export default function AvisoLegal() {
   return (
@@ -26,7 +27,7 @@ export default function AvisoLegal() {
             <strong>Email de contacto:</strong> <Placeholder>email@issifiss.com</Placeholder>
           </li>
           <li>
-            <strong>Teléfono:</strong> <Placeholder>Teléfono de contacto</Placeholder>
+            <strong>Teléfono:</strong> <a href={CLINICA.telefonoHref} className="font-medium text-sage-700 underline underline-offset-2">{CLINICA.telefono}</a>
           </li>
         </ul>
       </Seccion>

@@ -77,7 +77,7 @@ export default function ClienteRegistro() {
     return (
       <div className="site-app min-h-dvh page-in">
         <Navbar />
-        <div className="mx-auto flex max-w-md flex-col px-3 py-10 lg:py-16">
+        <main id="contenido" className="mx-auto flex max-w-md flex-col px-3 py-10 lg:py-16">
           <Card className="rounded-4xl p-7 text-center lg:p-9">
             <CheckAnimado />
             <h1 className="mt-5 font-display text-[26px] font-semibold tracking-display text-ink">Revisa tu email</h1>
@@ -85,7 +85,7 @@ export default function ClienteRegistro() {
               Te hemos enviado un enlace para confirmar tu cuenta. Después podrás iniciar sesión.
             </p>
           </Card>
-        </div>
+        </main>
         <Footer />
       </div>
     );
@@ -94,7 +94,7 @@ export default function ClienteRegistro() {
   return (
     <div className="site-app min-h-dvh page-in">
       <Navbar />
-      <div className="mx-auto flex max-w-md flex-col px-3 py-10 lg:py-16">
+      <main id="contenido" className="mx-auto flex max-w-md flex-col px-3 py-10 lg:py-16">
         <Card className="rounded-4xl p-7 lg:p-9">
           <h1 className="font-display text-[26px] font-semibold tracking-display text-ink">Crear cuenta</h1>
           <p className="mb-6 mt-1 text-[14px] text-ink-muted">
@@ -103,8 +103,8 @@ export default function ClienteRegistro() {
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div>
-              <label className="label mb-1.5 block">Nombre completo</label>
-              <input
+              <label htmlFor="registro-nombre-completo" className="label mb-1.5 block">Nombre completo</label>
+              <input id="registro-nombre-completo" autoComplete="name" aria-invalid={Boolean(errores.nombre)} aria-describedby={errores.nombre ? "error-nombre" : undefined}
                 className={inputClass}
                 type="text"
                 value={datos.nombre}
@@ -112,22 +112,22 @@ export default function ClienteRegistro() {
                 placeholder="Tu nombre y apellidos"
                 autoFocus
               />
-              {errores.nombre && <p className="mt-1.5 text-[14px] text-rose-600">{errores.nombre}</p>}
+              {errores.nombre && <p id="error-nombre" role="alert" className="mt-1.5 text-[14px] text-rose-600">{errores.nombre}</p>}
             </div>
             <div>
-              <label className="label mb-1.5 block">Email</label>
-              <input
+              <label htmlFor="registro-email" className="label mb-1.5 block">Email</label>
+              <input id="registro-email" autoComplete="email" aria-invalid={Boolean(errores.email)} aria-describedby={errores.email ? "error-email" : undefined}
                 className={inputClass}
                 type="email"
                 value={datos.email}
                 onChange={(e) => actualizar("email", e.target.value)}
                 placeholder="tucorreo@ejemplo.com"
               />
-              {errores.email && <p className="mt-1.5 text-[14px] text-rose-600">{errores.email}</p>}
+              {errores.email && <p id="error-email" role="alert" className="mt-1.5 text-[14px] text-rose-600">{errores.email}</p>}
             </div>
             <div>
-              <label className="label mb-1.5 block">Teléfono (opcional)</label>
-              <input
+              <label htmlFor="registro-telefono-opcional" className="label mb-1.5 block">Teléfono (opcional)</label>
+              <input id="registro-telefono-opcional" autoComplete="tel"
                 className={inputClass}
                 type="tel"
                 value={datos.telefono}
@@ -136,8 +136,8 @@ export default function ClienteRegistro() {
               />
             </div>
             <div>
-              <label className="label mb-1.5 block">DNI/NIF</label>
-              <input
+              <label htmlFor="registro-dni-nif" className="label mb-1.5 block">DNI/NIF</label>
+              <input id="registro-dni-nif" aria-invalid={Boolean(errores.dni)} aria-describedby={errores.dni ? "error-dni" : undefined}
                 className={inputClass}
                 type="text"
                 value={datos.dni}
@@ -145,29 +145,29 @@ export default function ClienteRegistro() {
                 placeholder="12345678A"
               />
               <p className="mt-1.5 text-[13px] text-ink-faint">Lo necesitamos para poder emitirte factura de tus sesiones.</p>
-              {errores.dni && <p className="mt-1.5 text-[14px] text-rose-600">{errores.dni}</p>}
+              {errores.dni && <p id="error-dni" role="alert" className="mt-1.5 text-[14px] text-rose-600">{errores.dni}</p>}
             </div>
             <div>
-              <label className="label mb-1.5 block">Contraseña</label>
-              <input
+              <label htmlFor="registro-contrasena" className="label mb-1.5 block">Contraseña</label>
+              <input id="registro-contrasena" autoComplete="new-password" aria-invalid={Boolean(errores.password)} aria-describedby={errores.password ? "error-password" : undefined}
                 className={inputClass}
                 type="password"
                 value={datos.password}
                 onChange={(e) => actualizar("password", e.target.value)}
                 placeholder="Mínimo 8 caracteres"
               />
-              {errores.password && <p className="mt-1.5 text-[14px] text-rose-600">{errores.password}</p>}
+              {errores.password && <p id="error-password" role="alert" className="mt-1.5 text-[14px] text-rose-600">{errores.password}</p>}
             </div>
             <div>
-              <label className="label mb-1.5 block">Confirmar contraseña</label>
-              <input
+              <label htmlFor="registro-confirmar-contrasena" className="label mb-1.5 block">Confirmar contraseña</label>
+              <input id="registro-confirmar-contrasena" autoComplete="new-password" aria-invalid={Boolean(errores.confirmarPassword)} aria-describedby={errores.confirmarPassword ? "error-confirmarPassword" : undefined}
                 className={inputClass}
                 type="password"
                 value={datos.confirmarPassword}
                 onChange={(e) => actualizar("confirmarPassword", e.target.value)}
                 placeholder="Repite la contraseña"
               />
-              {errores.confirmarPassword && <p className="mt-1.5 text-[14px] text-rose-600">{errores.confirmarPassword}</p>}
+              {errores.confirmarPassword && <p id="error-confirmarPassword" role="alert" className="mt-1.5 text-[14px] text-rose-600">{errores.confirmarPassword}</p>}
             </div>
 
             <div>
@@ -180,20 +180,20 @@ export default function ClienteRegistro() {
                 />
                 <span className="text-[13px] leading-relaxed text-ink-muted">
                   Acepto el tratamiento de mis datos personales y de salud según la{" "}
-                  <a href="/privacidad" className="font-medium text-sage-700 underline underline-offset-2">
+                  <a href="/privacidad" target="_blank" rel="noreferrer" className="font-medium text-sage-700 underline underline-offset-2">
                     política de privacidad
                   </a>{" "}
                   y los{" "}
-                  <a href="/terminos" className="font-medium text-sage-700 underline underline-offset-2">
+                  <a href="/terminos" target="_blank" rel="noreferrer" className="font-medium text-sage-700 underline underline-offset-2">
                     términos y condiciones
                   </a>
                   .
                 </span>
               </label>
-              {errores.consentimiento && <p className="mt-1.5 text-[14px] text-rose-600">{errores.consentimiento}</p>}
+              {errores.consentimiento && <p id="error-consentimiento" role="alert" className="mt-1.5 text-[14px] text-rose-600">{errores.consentimiento}</p>}
             </div>
 
-            {errores.general && <p className="text-[14px] text-rose-600">{errores.general}</p>}
+            {errores.general && <p id="error-general" role="alert" className="text-[14px] text-rose-600">{errores.general}</p>}
 
             <Button type="submit" variant="accent" block disabled={cargando} className="mt-1">
               {cargando ? "Creando cuenta…" : "Crear cuenta"}
@@ -207,7 +207,7 @@ export default function ClienteRegistro() {
             </Link>
           </p>
         </Card>
-      </div>
+      </main>
       <Footer />
     </div>
   );

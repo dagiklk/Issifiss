@@ -153,7 +153,7 @@ export default function Cancelar() {
   return (
     <div className="site-app min-h-dvh page-in">
       <Navbar />
-      <div className={clsx("mx-auto px-4 py-8 lg:px-8 lg:py-12", reprogramando ? "max-w-xl" : "max-w-md")}>
+      <main id="contenido" className={clsx("mx-auto px-4 py-8 lg:px-8 lg:py-12", reprogramando ? "max-w-xl" : "max-w-md")}>
         <Card className="rounded-4xl p-7 text-center lg:p-9">
           {cargando && <p className="text-[14px] text-ink-faint">Buscando tu cita…</p>}
 
@@ -267,7 +267,7 @@ export default function Cancelar() {
             </>
           )}
         </Card>
-      </div>
+      </main>
       <Footer />
     </div>
   );

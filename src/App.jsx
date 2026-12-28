@@ -1,7 +1,10 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import ScrollManager from "./components/fx/ScrollManager.jsx";
+import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import PantallaCarga from "./components/PantallaCarga.jsx";
+import { diferida } from "./lib/diferida.jsx";
+import { aplicarSeo } from "./lib/seo.js";
 import Home from "./pages/Home.jsx";
 import ProtectedRoute from "./routes/ProtectedRoute.jsx";
 import ClientProtectedRoute from "./routes/ClientProtectedRoute.jsx";
@@ -14,9 +17,9 @@ const cargarReservar = () => import("./pages/Reservar.jsx");
 const Reservar = lazy(cargarReservar);
 const Cancelar = lazy(() => import("./pages/Cancelar.jsx"));
 const Confirmar = lazy(() => import("./pages/Confirmar.jsx"));
-const AvisoLegal = lazy(() => import("./pages/legal/AvisoLegal.jsx"));
-const Privacidad = lazy(() => import("./pages/legal/Privacidad.jsx"));
-const Terminos = lazy(() => import("./pages/legal/Terminos.jsx"));
+const AvisoLegal = diferida(() => import("./pages/legal/AvisoLegal.jsx"));
+const Privacidad = diferida(() => import("./pages/legal/Privacidad.jsx"));
+const Terminos = diferida(() => import("./pages/legal/Terminos.jsx"));
 const ClienteLogin = lazy(() => import("./pages/cliente/Login.jsx"));
 const ClienteRegistro = lazy(() => import("./pages/cliente/Registro.jsx"));
 const MiCuenta = lazy(() => import("./pages/cliente/MiCuenta.jsx"));
@@ -34,9 +37,25 @@ const PacienteDetalle = lazy(() => import("./pages/admin/PacienteDetalle.jsx"));
 const Ajustes = lazy(() => import("./pages/admin/Ajustes.jsx"));
 const Ingresos = lazy(() => import("./pages/admin/Ingresos.jsx"));
 
+// Páginas de texto que se publican ya pintadas (scripts/prerender.mjs).
+const YA_PINTADAS = { "/aviso-legal": AvisoLegal, "/privacidad": Privacidad, "/terminos": Terminos };
+export const precargarRuta = (ruta) => YA_PINTADAS[ruta]?.precargar();
+
+function irAlContenido(e) {
+  const main = document.querySelector("main");
+  if (!main) return;
+  e.preventDefault();
+  main.tabIndex = -1;
+  main.focus();
+}
+
 export default function App() {
   const { pathname } = useLocation();
   const portada = pathname === "/";
+  const [montada, setMontada] = useState(false);
+
+  useEffect(() => setMontada(true), []);
+  useEffect(() => aplicarSeo(pathname), [pathname]);
 
   useEffect(() => {
     const t = setTimeout(cargarReservar, 2500);
@@ -45,13 +64,15 @@ export default function App() {
 
   return (
     <>
+      <a href="#contenido" onClick={irAlContenido} className="saltar">Saltar al contenido</a>
       <div className="ambient" aria-hidden><i /><i /><i /></div>
       <ScrollManager />
-      {!portada && (
+      {!portada && montada && (
         <Suspense fallback={null}>
           <Toaster />
         </Suspense>
       )}
+      <ErrorBoundary ruta={pathname}>
       <Suspense fallback={<PantallaCarga />}>
     <Routes>
       <Route path="/" element={<Home />} />
@@ -106,6 +127,7 @@ export default function App() {
       <Route path="*" element={<NotFound />} />
     </Routes>
       </Suspense>
+      </ErrorBoundary>
     </>
   );
 }

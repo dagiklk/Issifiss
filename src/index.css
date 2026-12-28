@@ -240,3 +240,8 @@
 @media (max-width: 767px) {
   input, select, textarea { font-size: 16px !important; }
 }
+
+/* Enlace para saltar el menú con el teclado: solo se ve al recibir el foco. */
+.saltar { position: fixed; left: 12px; top: -80px; z-index: 100; border-radius: 999px; background: #0d6265; color: #fff; padding: 12px 20px; font-weight: 600; }
+.saltar:focus { top: 12px; }
+main:focus { outline: none; }

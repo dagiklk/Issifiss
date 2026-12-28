@@ -97,7 +97,7 @@ La web quedará disponible en `http://localhost:5173`.
 - `/admin/agenda` → vista de agenda por día/semana
 - `/admin/citas`, `/admin/citas/nueva` → listado y alta manual de citas
 - `/admin/pacientes`, `/admin/pacientes/:id` → fichas de pacientes, notas e historial
-- `/admin/ajustes` → servicios y horario de disponibilidad
+- `/admin/ajustes` → horario, servicios y datos de facturación
 - `/admin/ingresos` → ingresos por mes a partir de las citas completadas
 
 ## 5. Desplegar las Edge Functions
@@ -178,6 +178,11 @@ supabase/
   schema_vincular_paciente_existente.sql  Enlazar cuenta nueva con reserva de invitado previa
   schema_ingresos.sql                  Estado "no_asistio" + precio histórico por cita
   schema_confirmar_cita.sql            Columna token_confirmacion para el enlace de un clic
+  schema_franjas_atomico.sql           Guardar el horario de un día en una sola operación
+  schema_facturas.sql                  Facturas y numeración por año
+  schema_ocultar_token_confirmacion.sql  El enlace de confirmación no se lee desde la web
+  schema_seguridad.sql                 Permisos mínimos y límite de intentos
+  schema_auditoria.sql                 Datos de facturación privados y crear_factura() más estricta
   functions/crear-cita/                Valida disponibilidad, crea/reutiliza paciente y cita
   functions/cancelar-cita/             Busca y cancela una cita por token
   functions/notificar-confirmacion/    Avisa al paciente cuando el fisio confirma su cita
@@ -197,10 +202,26 @@ supabase/
   — el frontend solo usa esa misma comprobación para decidir qué mostrar, nunca para
   decidir qué se permite escribir.
 
-## 8. Pendiente / próximos pasos
+## 8. Comprobaciones
+
+```bash
+npm run lint       # errores de código y accesibilidad básica
+npm test           # huecos, horas, paginación y validaciones del servidor
+npm run test:e2e   # navegador: SEO, reserva, panel, facturas y accesibilidad (datos inventados)
+npm run test:db    # permisos (RLS) en un Postgres local vacío; nunca contra Supabase
+```
+
+Se ejecutan solas en GitHub al subir a `main` o `develop` (`.github/workflows/ci.yml`).
+
+`npm run build` también escribe las páginas públicas ya pintadas, `robots.txt`,
+`sitemap.xml` y `404.html` (`scripts/prerender.mjs`). **Al añadir una ruta** hay que
+ponerla en `src/App.jsx`, en `src/lib/seo.js` y en `rewrites` de `vercel.json`; si no,
+dará 404. Al estrenar dominio, define `VITE_SITE_URL` en Vercel.
+
+## 9. Pendiente / próximos pasos
 
 - Recordatorios automáticos antes de la cita y notificaciones por SMS (Twilio) — no
   incluidos todavía; los emails con Resend sí están implementados.
-- Página de política de privacidad y aviso legal.
+- Completar los datos del titular en el aviso legal, la privacidad y los términos.
 - Facturación (VeriFactu) — fuera del alcance de esta primera versión.
-- Protección anti-spam (rate limiting / captcha) en el formulario público de reserva.
+- Monitorización de errores del navegador.

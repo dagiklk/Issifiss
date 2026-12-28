@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
 import clsx from "clsx";
@@ -42,6 +42,13 @@ function NavItem({ to, label, icon: Icon, end, onNavigate }) {
 
 export default function BottomNav() {
   const [moreOpen, setMoreOpen] = useState(false);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const cerrar = (e) => e.key === "Escape" && setMoreOpen(false);
+    window.addEventListener("keydown", cerrar);
+    return () => window.removeEventListener("keydown", cerrar);
+  }, [moreOpen]);
   const { logout } = useAuth();
   const navigate = useNavigate();
 
@@ -65,8 +72,8 @@ export default function BottomNav() {
       </nav>
 
       {moreOpen && (
-        <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-ink/30 backdrop-blur-md" onClick={() => setMoreOpen(false)} />
+        <div role="dialog" aria-modal="true" aria-label="Más opciones" className="fixed inset-0 z-40 lg:hidden">
+          <button type="button" aria-hidden="true" tabIndex={-1} className="absolute inset-0 cursor-default bg-ink/30 backdrop-blur-md" onClick={() => setMoreOpen(false)} />
           <motion.div
             initial={{ y: "100%" }}
             animate={{ y: 0 }}

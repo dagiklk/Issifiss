@@ -90,7 +90,7 @@ export default function Confirmar() {
   return (
     <div className="site-app min-h-dvh page-in">
       <Navbar />
-      <div className="mx-auto max-w-md px-4 py-8 lg:px-8 lg:py-12">
+      <main id="contenido" className="mx-auto max-w-md px-4 py-8 lg:px-8 lg:py-12">
         <Card className="rounded-4xl p-7 text-center lg:p-9">
           {cargando && <p className="text-[14px] text-ink-faint">Buscando la cita…</p>}
 
@@ -155,7 +155,7 @@ export default function Confirmar() {
             </>
           )}
         </Card>
-      </div>
+      </main>
       <Footer />
     </div>
   );

@@ -34,7 +34,7 @@ export default function DayAgenda({ fecha, onOpenCita, onNewAt, isToday, nowHHmm
         row.kind === "now" ? (
           <div key="now" className="flex items-center gap-2 px-1 py-0.5">
             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500" />
-            <span className="text-[11px] font-semibold tabular-nums text-rose-500">{nowHHmm}</span>
+            <span className="text-[11px] font-semibold tabular-nums text-rose-600">{nowHHmm}</span>
             <span className="h-px flex-1 bg-rose-200" />
           </div>
         ) : row.kind === "cita" ? (

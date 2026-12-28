@@ -41,7 +41,7 @@ export default function RecuperarPassword() {
   return (
     <div className="site-app min-h-dvh page-in">
       <Navbar />
-      <div className="mx-auto flex max-w-md flex-col px-3 py-10 lg:py-16">
+      <main id="contenido" className="mx-auto flex max-w-md flex-col px-3 py-10 lg:py-16">
         <Card className="rounded-4xl p-7 lg:p-9">
           {enviado ? (
             <div className="text-center">
@@ -62,8 +62,8 @@ export default function RecuperarPassword() {
 
               <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                 <div>
-                  <label className="label mb-1.5 block">Email</label>
-                  <input
+                  <label htmlFor="recuperarpassword-email" className="label mb-1.5 block">Email</label>
+                  <input id="recuperarpassword-email" autoComplete="email"
                     className={inputClass}
                     type="email"
                     value={email}
@@ -72,7 +72,7 @@ export default function RecuperarPassword() {
                     autoFocus
                   />
                 </div>
-                {error && <p className="text-[14px] text-rose-600">{error}</p>}
+                {error && <p role="alert" className="text-[14px] text-rose-600">{error}</p>}
                 <Button type="submit" variant="accent" block disabled={cargando} className="mt-1">
                   {cargando ? "Enviando…" : "Enviar enlace"}
                 </Button>
@@ -86,7 +86,7 @@ export default function RecuperarPassword() {
             </Link>
           </p>
         </Card>
-      </div>
+      </main>
       <Footer />
     </div>
   );

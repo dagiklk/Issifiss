@@ -6,6 +6,7 @@ import Card from "../../components/admin/ui/Card.jsx";
 import Avatar from "../../components/admin/ui/Avatar.jsx";
 import Switch from "../../components/admin/ui/Switch.jsx";
 import Button from "../../components/admin/ui/Button.jsx";
+import DatosFacturacion from "../../components/admin/settings/DatosFacturacion.jsx";
 import HorarioEditor from "../../components/admin/settings/HorarioEditor.jsx";
 import ServiciosEditor from "../../components/admin/settings/ServiciosEditor.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
@@ -79,6 +80,11 @@ export default function Ajustes() {
         <div>
           <SectionTitle>Servicios y precios</SectionTitle>
           <ServiciosEditor />
+        </div>
+
+        <div>
+          <SectionTitle>Datos de facturación</SectionTitle>
+          <DatosFacturacion />
         </div>
 
         <Button variant="danger" block onClick={logout} className="mb-4">

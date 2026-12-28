@@ -53,7 +53,7 @@ export default function Pacientes() {
         title="Pacientes"
         subtitle={`${pacientes.length} en total`}
         actions={
-          <Button variant="accent" size="sm" onClick={() => setOpenNuevo(true)}>
+          <Button variant="accent" size="sm" aria-label="Nuevo paciente" onClick={() => setOpenNuevo(true)}>
             <UserPlus size={15} strokeWidth={2.3} className="-ml-0.5" />
             <span className="hidden sm:inline">Nuevo paciente</span>
           </Button>

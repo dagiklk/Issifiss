@@ -3,25 +3,7 @@ import clsx from "clsx";
 import { supabase } from "../lib/supabaseClient";
 import { horaEnMadrid, isPastSlot, toISODate, zonedTimeToUtc } from "../utils/dateHelpers.js";
 import { Skeleton } from "./admin/ui/Skeleton.jsx";
-import { minutosDesde, seSolapaConOcupadas } from "../lib/clinicData.js";
-
-// Genera los slots de "hora_inicio" a "hora_fin" en intervalos de "duracionMin".. 
-function generarSlots(horaInicio, horaFin, duracionMin) {
-  const slots = [];
-  const [hIni, mIni] = horaInicio.split(":").map(Number);
-  const [hFin, mFin] = horaFin.split(":").map(Number);
-
-  let cursor = hIni * 60 + mIni;
-  const fin = hFin * 60 + mFin;
-
-  while (cursor + duracionMin <= fin) {
-    const h = String(Math.floor(cursor / 60)).padStart(2, "0");
-    const m = String(cursor % 60).padStart(2, "0");
-    slots.push(`${h}:${m}`);
-    cursor += duracionMin;
-  }
-  return slots;
-}
+import { minutosDesde, seSolapaConOcupadas, slotsForDia } from "../lib/clinicData.js";
 
 /**
  * Props:
@@ -34,6 +16,8 @@ export default function SelectorHorario({ fecha, servicio, horaSeleccionada, onS
   const [slots, setSlots] = useState([]);
   const [ocupados, setOcupados] = useState([]);
   const [cargando, setCargando] = useState(false);
+  const [fallo, setFallo] = useState(false);
+  const [intento, setIntento] = useState(0);
 
   useEffect(() => {
     if (!fecha || !servicio) return;
@@ -41,18 +25,17 @@ export default function SelectorHorario({ fecha, servicio, horaSeleccionada, onS
 
     async function cargarDisponibilidad() {
       setCargando(true);
+      setFallo(false);
       const diaSemana = fecha.getDay(); // 0=domingo ... 6=sábado
 
       // 1. Franjas de disponibilidad configuradas para ese día de la semana
-      const { data: franjas } = await supabase
+      const { data: franjas, error: errorFranjas } = await supabase
         .from("disponibilidad")
-        .select("hora_inicio, hora_fin")
+        .select("dia_semana, hora_inicio, hora_fin")
         .eq("dia_semana", diaSemana)
         .eq("activo", true);
 
-      const todosLosSlots = (franjas ?? []).flatMap((f) =>
-        generarSlots(f.hora_inicio.slice(0, 5), f.hora_fin.slice(0, 5), servicio.duracion_minutos)
-      );
+      const todosLosSlots = slotsForDia(franjas, diaSemana, servicio.duracion_minutos);
 
       // 2. Citas activas ya existentes ese día, para marcar huecos ocupados
       // Límites del día y hora extraída en zona horaria de la clínica
@@ -70,7 +53,7 @@ export default function SelectorHorario({ fecha, servicio, horaSeleccionada, onS
       // otra cita — así, una cita de 60 min a las 10:00 no bloqueaba un hueco
       // de 20 min a las 10:20 (que sí cae dentro de esos 60 minutos), y el
       // paciente solo se enteraba del solape al enviar el formulario.
-      const { data: citas } = await supabase
+      const { data: citas, error: errorCitas } = await supabase
         .from("franjas_ocupadas")
         .select("fecha_hora_inicio, fecha_hora_fin")
         .gte("fecha_hora_inicio", inicioDia.toISOString())
@@ -82,6 +65,8 @@ export default function SelectorHorario({ fecha, servicio, horaSeleccionada, onS
       }));
 
       if (!active) return;
+      // Sin saber qué está ocupado no se ofrecen horas: saldrían todas libres.
+      setFallo(Boolean(errorFranjas || errorCitas));
       setSlots(todosLosSlots);
       setOcupados(horasOcupadas);
       setCargando(false);
@@ -95,12 +80,24 @@ export default function SelectorHorario({ fecha, servicio, horaSeleccionada, onS
     // un objeto literal nuevo en cada render de quien llama (p.ej. Cancelar.jsx
     // al reprogramar), lo que con [fecha, servicio] relanzaba esta consulta
     // en cada tecleo/click aunque el día y el servicio elegidos no cambiaran.
-  }, [fecha?.getTime(), servicio?.id, servicio?.duracion_minutos]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fecha?.getTime(), servicio?.id, servicio?.duracion_minutos, intento]);
 
   if (cargando) {
     return (
       <div role="status" aria-label="Buscando horarios" className="grid grid-cols-4 gap-2 sm:grid-cols-5">
         {Array.from({ length: 10 }, (_, i) => <Skeleton key={i} className="h-12 rounded-2xl" />)}
+      </div>
+    );
+  }
+
+  if (fallo) {
+    return (
+      <div role="alert" className="py-4 text-center text-[14px] text-ink-muted">
+        No hemos podido cargar las horas.{" "}
+        <button type="button" onClick={() => setIntento((n) => n + 1)} className="font-semibold text-sage-700 underline underline-offset-2">
+          Volver a intentarlo
+        </button>
       </div>
     );
   }
@@ -125,6 +122,8 @@ export default function SelectorHorario({ fecha, servicio, horaSeleccionada, onS
               <button
                 key={hora}
                 type="button"
+                aria-pressed={seleccionado}
+                aria-label={ocupado ? `${hora}, ocupada` : undefined}
                 disabled={ocupado || pasado}
                 onClick={() => onSelect(hora)}
                 className={clsx(

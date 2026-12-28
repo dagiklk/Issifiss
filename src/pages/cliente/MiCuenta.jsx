@@ -186,7 +186,7 @@ export default function MiCuenta() {
   return (
     <div className="site-app min-h-dvh page-in">
       <Navbar />
-      <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-8 lg:px-8 lg:py-12">
+      <main id="contenido" className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-8 lg:px-8 lg:py-12">
         <div>
           <h1 className="font-display text-[36px] font-semibold tracking-display text-ink">Mi cuenta</h1>
           <p className="mt-1 text-[14px] text-ink-muted">Tus datos y tu historial de citas.</p>
@@ -218,8 +218,8 @@ export default function MiCuenta() {
               <p className="mb-4 label">Tus datos</p>
               <form onSubmit={guardarPerfil} className="flex flex-col gap-4">
                 <div>
-                  <label className="label mb-1.5 block">Nombre completo</label>
-                  <input
+                  <label htmlFor="micuenta-nombre-completo" className="label mb-1.5 block">Nombre completo</label>
+                  <input id="micuenta-nombre-completo" autoComplete="name"
                     className={inputClass}
                     value={form.nombre}
                     onChange={(e) => setForm((p) => ({ ...p, nombre: e.target.value }))}
@@ -227,13 +227,13 @@ export default function MiCuenta() {
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="label mb-1.5 block">Email</label>
-                    <input className={inputDisabledClass} type="email" value={user?.email || ""} disabled readOnly />
+                    <label htmlFor="micuenta-email" className="label mb-1.5 block">Email</label>
+                    <input id="micuenta-email" autoComplete="email" className={inputDisabledClass} type="email" value={user?.email || ""} disabled readOnly />
                     <p className="mt-1.5 text-[13px] text-ink-faint">El email no se puede cambiar aquí.</p>
                   </div>
                   <div>
-                    <label className="label mb-1.5 block">Teléfono</label>
-                    <input
+                    <label htmlFor="micuenta-telefono" className="label mb-1.5 block">Teléfono</label>
+                    <input id="micuenta-telefono" autoComplete="tel"
                       className={inputClass}
                       type="tel"
                       value={form.telefono}
@@ -242,8 +242,8 @@ export default function MiCuenta() {
                   </div>
                 </div>
                 <div>
-                  <label className="label mb-1.5 block">DNI/NIF</label>
-                  <input
+                  <label htmlFor="micuenta-dni-nif" className="label mb-1.5 block">DNI/NIF</label>
+                  <input id="micuenta-dni-nif"
                     className={inputClass}
                     type="text"
                     value={form.dni}
@@ -262,8 +262,8 @@ export default function MiCuenta() {
               <p className="mb-4 label">Cambiar contraseña</p>
               <form onSubmit={cambiarPassword} className="flex flex-col gap-4">
                 <div>
-                  <label className="label mb-1.5 block">Contraseña actual</label>
-                  <input
+                  <label htmlFor="micuenta-contrasena-actual" className="label mb-1.5 block">Contraseña actual</label>
+                  <input id="micuenta-contrasena-actual" autoComplete="current-password"
                     className={inputClass}
                     type="password"
                     value={passwords.actual}
@@ -272,8 +272,8 @@ export default function MiCuenta() {
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="label mb-1.5 block">Nueva contraseña</label>
-                    <input
+                    <label htmlFor="micuenta-nueva-contrasena" className="label mb-1.5 block">Nueva contraseña</label>
+                    <input id="micuenta-nueva-contrasena" autoComplete="new-password"
                       className={inputClass}
                       type="password"
                       placeholder="Mínimo 8 caracteres"
@@ -282,8 +282,8 @@ export default function MiCuenta() {
                     />
                   </div>
                   <div>
-                    <label className="label mb-1.5 block">Confirmar contraseña</label>
-                    <input
+                    <label htmlFor="micuenta-confirmar-contrasena" className="label mb-1.5 block">Confirmar contraseña</label>
+                    <input id="micuenta-confirmar-contrasena" autoComplete="new-password"
                       className={inputClass}
                       type="password"
                       value={passwords.confirmar}
@@ -291,7 +291,7 @@ export default function MiCuenta() {
                     />
                   </div>
                 </div>
-                {errorPassword && <p className="text-[14px] text-rose-600">{errorPassword}</p>}
+                {errorPassword && <p role="alert" className="text-[14px] text-rose-600">{errorPassword}</p>}
                 <Button type="submit" variant="secondary" disabled={cambiandoPassword} className="self-start">
                   {cambiandoPassword ? "Actualizando…" : "Actualizar contraseña"}
                 </Button>
@@ -315,7 +315,7 @@ export default function MiCuenta() {
             </Button>
           </>
         )}
-      </div>
+      </main>
       <Footer />
     </div>
   );

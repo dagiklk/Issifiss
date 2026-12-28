@@ -114,6 +114,7 @@ export default function HorarioEditor() {
                     <input
                       type="time"
                       className={inputClass}
+                      aria-label={`${DIAS_SEMANA[d.dow]}, abre a las`}
                       value={f.horaInicio}
                       onChange={(e) => actualizarFranja(d.dow, i, "horaInicio", e.target.value)}
                     />
@@ -121,6 +122,7 @@ export default function HorarioEditor() {
                     <input
                       type="time"
                       className={inputClass}
+                      aria-label={`${DIAS_SEMANA[d.dow]}, cierra a las`}
                       value={f.horaFin}
                       onChange={(e) => actualizarFranja(d.dow, i, "horaFin", e.target.value)}
                     />

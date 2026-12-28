@@ -161,6 +161,7 @@ export default function ServiciosEditor() {
             value={s.nombre}
             onChange={(e) => actualizarCampo(s.id, "nombre", e.target.value)}
             placeholder="Nombre del servicio"
+            aria-label="Nombre del servicio"
           />
           <div className="mt-2 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
@@ -179,8 +180,8 @@ export default function ServiciosEditor() {
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2.5">
             <div>
-              <label className="label mb-1 block">Duración (min)</label>
-              <input
+              <label htmlFor={`servicio-duracion-min-${s.id}`} className="label mb-1 block">Duración (min)</label>
+              <input id={`servicio-duracion-min-${s.id}`}
                 className={inputClass}
                 type="number"
                 min="1"
@@ -189,8 +190,8 @@ export default function ServiciosEditor() {
               />
             </div>
             <div>
-              <label className="label mb-1 block">Precio (€)</label>
-              <input
+              <label htmlFor={`servicio-precio-${s.id}`} className="label mb-1 block">Precio (€)</label>
+              <input id={`servicio-precio-${s.id}`}
                 className={inputClass}
                 type="number"
                 min="0"
@@ -201,8 +202,8 @@ export default function ServiciosEditor() {
             </div>
           </div>
           <div className="mt-2.5">
-            <label className="label mb-1 block">Descripción</label>
-            <textarea
+            <label htmlFor={`servicio-descripcion-${s.id}`} className="label mb-1 block">Descripción</label>
+            <textarea id={`servicio-descripcion-${s.id}`}
               className={`${inputClass} h-auto py-2`}
               rows={4}
               value={s.descripcion || ""}
@@ -222,6 +223,7 @@ export default function ServiciosEditor() {
             value={s.nombre}
             onChange={(e) => actualizarNuevo(i, "nombre", e.target.value)}
             placeholder="Nombre del servicio"
+            aria-label="Nombre del servicio"
             autoFocus
           />
           <div className="mt-2 flex justify-end">
@@ -236,8 +238,8 @@ export default function ServiciosEditor() {
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2.5">
             <div>
-              <label className="label mb-1 block">Duración (min)</label>
-              <input
+              <label htmlFor={`servicio-duracion-min-nuevo-${i}`} className="label mb-1 block">Duración (min)</label>
+              <input id={`servicio-duracion-min-nuevo-${i}`}
                 className={inputClass}
                 type="number"
                 min="1"
@@ -246,8 +248,8 @@ export default function ServiciosEditor() {
               />
             </div>
             <div>
-              <label className="label mb-1 block">Precio (€)</label>
-              <input
+              <label htmlFor={`servicio-precio-nuevo-${i}`} className="label mb-1 block">Precio (€)</label>
+              <input id={`servicio-precio-nuevo-${i}`}
                 className={inputClass}
                 type="number"
                 min="0"
@@ -258,8 +260,8 @@ export default function ServiciosEditor() {
             </div>
           </div>
           <div className="mt-2.5">
-            <label className="label mb-1 block">Descripción</label>
-            <textarea
+            <label htmlFor={`servicio-descripcion-nuevo-${i}`} className="label mb-1 block">Descripción</label>
+            <textarea id={`servicio-descripcion-nuevo-${i}`}
               className={`${inputClass} h-auto py-2`}
               rows={4}
               value={s.descripcion}

@@ -11,6 +11,7 @@ import {
   toUiPaciente,
   toUiServicio,
 } from "../lib/clinicData.js";
+import { leerTodo } from "../lib/leerTodo.js";
 import { zonedTimeToUtc } from "../utils/dateHelpers.js";
 
 // Real data provider for the admin UI — everything here reads from and
@@ -28,12 +29,22 @@ const CITA_SELECT =
   "id, paciente_id, servicio_id, fecha_hora_inicio, fecha_hora_fin, estado, token_cancelacion, notas, creado_en, precio, pacientes(*), servicios(*)";
 const NOTIFICAR_CONFIRMACION_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/notificar-confirmacion`;
 
+// Se leen por páginas (leerTodo): con una sola petición, a partir de la fila
+// 1.000 las citas más nuevas dejaban de aparecer sin ningún aviso.
+const leerCitas = () =>
+  leerTodo(() => supabase.from("citas").select(CITA_SELECT, { count: "exact" }).order("fecha_hora_inicio").order("id"));
+const leerPacientes = () =>
+  leerTodo(() => supabase.from("pacientes").select("*", { count: "exact" }).order("nombre").order("id"));
+const leerFacturas = () =>
+  leerTodo(() => supabase.from("facturas").select("*", { count: "exact" }).order("numero", { ascending: false }));
+
 export function AppointmentsProvider({ children }) {
   const [citas, setCitas] = useState([]);
   const [pacientes, setPacientes] = useState([]);
   const [servicios, setServicios] = useState([]);
   const [disponibilidad, setDisponibilidad] = useState([]);
   const [facturas, setFacturas] = useState([]);
+  const [emisor, setEmisor] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -46,7 +57,7 @@ export function AppointmentsProvider({ children }) {
   }, [error]);
 
   const refreshCitas = useCallback(async () => {
-    const { data, error } = await supabase.from("citas").select(CITA_SELECT).order("fecha_hora_inicio");
+    const { data, error } = await leerCitas();
     if (error) {
       setError(error);
       return;
@@ -55,7 +66,7 @@ export function AppointmentsProvider({ children }) {
   }, []);
 
   const refreshPacientes = useCallback(async () => {
-    const { data, error } = await supabase.from("pacientes").select("*").order("nombre");
+    const { data, error } = await leerPacientes();
     if (error) {
       setError(error);
       return;
@@ -82,7 +93,7 @@ export function AppointmentsProvider({ children }) {
   }, []);
 
   const refreshFacturas = useCallback(async () => {
-    const { data, error } = await supabase.from("facturas").select("*").order("numero", { ascending: false });
+    const { data, error } = await leerFacturas();
     if (error) {
       setError(error);
       return [];
@@ -96,12 +107,13 @@ export function AppointmentsProvider({ children }) {
 
     async function loadAll() {
       setLoading(true);
-      const [citasRes, pacientesRes, serviciosRes, dispoRes, facturasRes] = await Promise.all([
-        supabase.from("citas").select(CITA_SELECT).order("fecha_hora_inicio"),
-        supabase.from("pacientes").select("*").order("nombre"),
+      const [citasRes, pacientesRes, serviciosRes, dispoRes, facturasRes, emisorRes] = await Promise.all([
+        leerCitas(),
+        leerPacientes(),
         supabase.from("servicios").select("*").eq("activo", true).order("nombre"),
         supabase.from("disponibilidad").select("*").eq("activo", true).order("dia_semana"),
-        supabase.from("facturas").select("*").order("numero", { ascending: false }),
+        leerFacturas(),
+        supabase.from("datos_facturacion").select("nombre, profesion, nif, colegiado, direccion").maybeSingle(),
       ]);
       if (!active) return;
 
@@ -113,6 +125,7 @@ export function AppointmentsProvider({ children }) {
       setServicios((serviciosRes.data || []).map(toUiServicio));
       setDisponibilidad(dispoRes.data || []);
       setFacturas(facturasRes.data || []);
+      setEmisor(emisorRes.data || null);
       setLoading(false);
     }
     loadAll();
@@ -322,6 +335,16 @@ export function AppointmentsProvider({ children }) {
     [citas, servicios]
   );
 
+  async function guardarEmisor(datos) {
+    const { data, error } = await supabase
+      .from("datos_facturacion")
+      .upsert({ id: true, ...datos })
+      .select("nombre, profesion, nif, colegiado, direccion")
+      .single();
+    if (error) throw error;
+    setEmisor(data);
+  }
+
   function facturaDeCita(citaId) {
     return facturas.find((f) => f.cita_id === citaId) || null;
   }
@@ -377,6 +400,8 @@ export function AppointmentsProvider({ children }) {
       guardarFranjasDia,
       generarFactura,
       facturaDeCita,
+      emisor,
+      guardarEmisor,
       getByFecha,
       getByPaciente,
       getProxima,
@@ -386,6 +411,9 @@ export function AppointmentsProvider({ children }) {
       horasLibres,
       refresh: refreshCitas,
     }),
+    // Las funciones de lectura (getByFecha, facturaDeCita…) solo dependen de los
+    // datos de esta lista, así que no hace falta repetirlas.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [
       citas,
       pacientes,
@@ -402,7 +430,7 @@ export function AppointmentsProvider({ children }) {
       actualizarNotasPaciente,
       guardarFranjasDia,
       generarFactura,
-      facturaDeCita,
+      emisor,
       refreshCitas,
     ]
   );

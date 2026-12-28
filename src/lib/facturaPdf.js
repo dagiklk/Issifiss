@@ -1,16 +1,5 @@
 import { jsPDF } from "jspdf";
 
-// Datos fijos del emisor (el fisio de la clínica). Si algún día hay más de
-// un fisio emitiendo facturas, esto tendría que salir de una tabla en vez
-// de ser una constante — por ahora issifiss es un único profesional.
-const EMISOR = {
-  nombre: "Isaac Rodríguez Sánchez",
-  profesion: "Fisioterapeuta",
-  nif: "49142026-L",
-  colegiado: "18371",
-  direccion: "C/PALENCIA 8 3ªD",
-};
-
 const FORMA_PAGO_LABEL = { bizum: "BIZUM", transferencia: "TRANSFERENCIA", efectivo: "EFECTIVO" };
 
 const TEAL_DARK = [20, 106, 93];
@@ -30,8 +19,10 @@ function formatImporte(n) {
 }
 
 // factura: fila de la tabla "facturas" (numero, fecha, concepto, importe,
-// forma_pago, nombre_cliente, dni_cliente). Devuelve el documento jsPDF.
-export function crearFacturaPdf(factura) {
+// forma_pago, nombre_cliente, dni_cliente). emisor: fila de "datos_facturacion"
+// (se edita en Ajustes). No se escribe aquí porque este archivo es público.
+// Devuelve el documento jsPDF.
+export function crearFacturaPdf(factura, emisor) {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const pageWidth = doc.internal.pageSize.getWidth();
   const marginX = 20;
@@ -84,10 +75,10 @@ export function crearFacturaPdf(factura) {
 
   let yEmisor = y;
   doc.setFont("helvetica", "bold");
-  doc.text(EMISOR.nombre, marginX, yEmisor);
+  doc.text(emisor.nombre, marginX, yEmisor);
   yEmisor += 6;
   doc.setFont("helvetica", "normal");
-  [EMISOR.profesion, `NIF: ${EMISOR.nif}`, `Nº Colegiado: ${EMISOR.colegiado}`, `Dirección: ${EMISOR.direccion}`].forEach(
+  [emisor.profesion, `NIF: ${emisor.nif}`, `Nº Colegiado: ${emisor.colegiado}`, `Dirección: ${emisor.direccion}`].forEach(
     (line) => {
       doc.text(line, marginX, yEmisor);
       yEmisor += 6;
